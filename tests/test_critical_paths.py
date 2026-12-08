@@ -290,3 +290,74 @@ def test_split_evenly_conserva_e_limita_il_resto(amount: int, people: int) -> No
     assert len(shares) == people
     assert sum(shares) == amount
     assert max(shares) - min(shares) <= 1
+
+
+# ------------------------------------------------------------- parità API/web
+def test_api_ripristina_spesa_e_pagamento(client: TestClient) -> None:
+    """Le azioni di undo del sito esistono anche nell'API, con gli stessi permessi."""
+    a = _register(client, "Marco", "marco@example.com")
+    b = _register(client, "Luca", "luca@example.com")
+    group = _group(client, a)
+    gid = group["id"]
+    client.post(
+        "/api/groups/join", json={"code": group["invite_code"]}, headers=_auth(b)
+    )
+    expense = client.post(
+        f"/api/groups/{gid}/expenses",
+        json={
+            "description": "Cena", "amount": "10.00",
+            "paid_by": a["user"]["id"], "members": [a["user"]["id"]],
+        },
+        headers=_auth(a),
+    ).json()
+    assert client.delete(
+        f"/api/groups/{gid}/expenses/{expense['id']}", headers=_auth(a)
+    ).status_code == 200
+    # Luca non ha inserito la spesa e non ha expense_manage.
+    assert client.post(
+        f"/api/groups/{gid}/expenses/{expense['id']}/restore", headers=_auth(b)
+    ).status_code == 403
+    assert client.post(
+        f"/api/groups/{gid}/expenses/{expense['id']}/restore", headers=_auth(a)
+    ).status_code == 200
+    detail = client.get(f"/api/groups/{gid}", headers=_auth(a)).json()
+    row = next(e for e in detail["expenses"] if e["id"] == expense["id"])
+    assert row["voided_at"] is None
+    # Ripristinare due volte è un conflitto esplicito, non un silenzio.
+    assert client.post(
+        f"/api/groups/{gid}/expenses/{expense['id']}/restore", headers=_auth(a)
+    ).status_code == 409
+
+    payment = client.post(
+        f"/api/groups/{gid}/payments",
+        json={
+            "from_user": b["user"]["id"], "to_user": a["user"]["id"],
+            "amount": "3.00",
+        },
+        headers=_auth(a),
+    ).json()
+    assert client.delete(
+        f"/api/groups/{gid}/payments/{payment['id']}", headers=_auth(b)
+    ).status_code == 200
+    assert client.post(
+        f"/api/groups/{gid}/payments/{payment['id']}/restore", headers=_auth(b)
+    ).status_code == 200
+    detail = client.get(f"/api/groups/{gid}", headers=_auth(a)).json()
+    row = next(p for p in detail["payments"] if p["id"] == payment["id"])
+    assert row["voided"] is False
+
+
+# ------------------------------------------------------------- osservabilità
+def test_request_id_in_log_e_risposta(client: TestClient) -> None:
+    r = client.get("/health")
+    assert r.status_code == 200
+    generated = r.headers["x-request-id"]
+    assert len(generated) == 16
+
+    r = client.get("/health", headers={"X-Request-ID": "abc-123_ok"})
+    assert r.headers["x-request-id"] == "abc-123_ok"
+
+    # Un valore con caratteri strani non finisce mai nell'header.
+    r = client.get("/health", headers={"X-Request-ID": "bad id\r\nX-Evil: 1"})
+    assert r.headers["x-request-id"] != "bad id\r\nX-Evil: 1"
+    assert "x-evil" not in r.headers
