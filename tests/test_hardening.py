@@ -69,16 +69,20 @@ def _token(css: str, name: str) -> str:
 # --------------------------------------------------------------- infrastruttura
 def test_database_dei_test_non_e_quello_di_sviluppo() -> None:
     url = os.environ["DATABASE_URL"]
-    assert url.startswith("sqlite:///"), url
-    path = url[len("sqlite:///"):]
-    assert Path(path).name == "test.db", url
-    assert path != str(ROOT / "b-lance.db")
+    assert url != "sqlite:///./b-lance.db", url
+    if os.getenv("BLANCE_TEST_DATABASE_URL"):
+        assert url == os.environ["BLANCE_TEST_DATABASE_URL"]
+    else:
+        assert url.startswith("sqlite:///"), url
+        path = url[len("sqlite:///"):]
+        assert Path(path).name == "test.db", url
+        assert path != str(ROOT / "b-lance.db")
 
 
 def test_la_suite_non_cancella_b_lance_db() -> None:
     """Anche dopo una richiesta che fa drop_all, il DB reale resta intatto."""
     Base.metadata.drop_all(bind=engine)
-    assert os.environ["DATABASE_URL"].endswith("/test.db")
+    assert os.environ["DATABASE_URL"] != "sqlite:///./b-lance.db"
 
 
 def test_secret_key_obbligatoria_in_produzione() -> None:

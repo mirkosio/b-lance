@@ -28,9 +28,9 @@ from decimal import Decimal
 from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
-from .core.money import convert_minor, format_eur, to_major
+from .core.money import convert_minor
 from .core.settlement import Transfer, settle_all
-from .models import Expense, Group, GroupMember, Payment, Share, User
+from .models import Expense, Group, GroupMember, Payment, User
 
 logger = logging.getLogger("b-lance")
 
@@ -224,7 +224,6 @@ def convert_to_base_if_needed(exp: Expense, group: Group) -> int:
         # esplodere la pagina dei saldi con un 500.
         logger.warning("spesa %s senza fx_rate: uso l'importo cosi'", exp.id)
         return exp.amount_minor
-    from .core.money import convert_minor
 
     try:
         return convert_minor(exp.amount_minor, Decimal(exp.fx_rate))

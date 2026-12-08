@@ -19,7 +19,7 @@ import json
 import re
 import secrets
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
@@ -38,11 +38,11 @@ from .auth import (
 from .friends import (
     find_user,
     friend_code,
-    friend_ids,
     friendship_between,
 )
 from .email_flow import (
     EmailUnavailable,
+    discard_tokens,
     is_verified,
     new_token,
     send_mail,
@@ -50,11 +50,13 @@ from .email_flow import (
     verification_required,
 )
 from .core.categories import clean_category
-from .core.wallets import WALLET_PROVIDERS, clean_wallet
+from .core.wallets import clean_wallet
 from .core.currencies import CURRENCIES, get_currency, is_valid_currency, sorted_currencies
-from .core.exchange import convert, current_rates, get_rate, rate_date, rate_source
+from .core.exchange import (
+    convert, current_rates, get_rate, rate_date, rate_snapshot, rate_source,
+)
 from .core.money import MoneyError, format_amount, parse_user_amount
-from .core.recurring import FREQUENCIES, materialize_due, next_occurrence
+from .core.recurring import FREQUENCIES, materialize_due
 from .core.share import share_expires_at, share_is_expired
 from .core.splitting import SplitMethod, compute_shares
 from .database import get_db
@@ -63,13 +65,11 @@ from .models import (
     Expense,
     Group,
     GroupMember,
-    LoginAttempt,
     Payment,
     RecurringExpense,
     Share,
     User,
     Friendship,
-    FriendCode,
     UserAvatar,
     UserWallet,
     utcnow,
@@ -309,6 +309,7 @@ def api_register(data: RegisterIn, request: Request, db: Session = Depends(get_d
     record_register(db, request)
     if verification_required():
         if not smtp_configured():
+            discard_tokens(db, user.id)
             db.delete(user)
             db.commit()
             raise HTTPException(
@@ -325,6 +326,7 @@ def api_register(data: RegisterIn, request: Request, db: Session = Depends(get_d
                 f"{link}\n",
             )
         except EmailUnavailable:
+            discard_tokens(db, user.id)
             db.delete(user)
             db.commit()
             raise HTTPException(
@@ -1435,7 +1437,7 @@ def _prepare_expense(db: Session, group: Group, data: ExpenseIn) -> dict:
         base_amount_minor = convert(
             amount_minor, exp_code, group.base_currency, manual=manual
         )
-        rate_str = str(rate)
+        rate_str = rate_snapshot(rate)
 
     vals = data.values or {}
     if method == SplitMethod.EVEN:
