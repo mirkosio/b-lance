@@ -8,6 +8,7 @@ Scelte "azienda":
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import hmac
 import os
@@ -46,17 +47,34 @@ SESSION_MAX_AGE = int(os.getenv("SESSION_MAX_AGE_DAYS", "30")) * 24 * 60 * 60
 _serializer = URLSafeTimedSerializer(SECRET_KEY, salt=_SESSION_SALT)
 
 
+def _bcrypt_input(password: str) -> bytes:
+    """Pre-hash SHA-256 in base64: 44 byte, sempre entro il limite bcrypt.
+
+    bcrypt 5 rifiuta password oltre 72 byte invece di troncarle. Pre-hashing
+    elimina il limite e impedisce che due password diverse ma con lo stesso
+    prefisso di 72 byte aprano lo stesso account.
+    """
+    return base64.b64encode(hashlib.sha256(password.encode()).digest())
+
+
+def _check(candidate: bytes, hashed: bytes) -> bool:
+    try:
+        return bcrypt.checkpw(candidate, hashed)
+    except (ValueError, TypeError):
+        return False
+
+
 def hash_password(password: str) -> str:
-    """Genera l'hash bcrypt della password."""
-    return bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
+    """Genera l'hash bcrypt della password (con pre-hash SHA-256)."""
+    return bcrypt.hashpw(_bcrypt_input(password), bcrypt.gensalt()).decode()
 
 
 def verify_password(password: str, hashed: str) -> bool:
-    """Verifica una password contro il suo hash, in modo sicuro."""
-    try:
-        return bcrypt.checkpw(password.encode(), hashed.encode())
-    except ValueError:
-        return False
+    """Verifica la password, anche contro hash vecchi senza pre-hash."""
+    stored = hashed.encode()
+    # Il primo tentativo mantiene la compatibilità con gli account creati
+    # prima del pre-hash; il secondo è lo schema usato ora.
+    return _check(password.encode(), stored) or _check(_bcrypt_input(password), stored)
 
 
 def create_session_token(user_id: int, session_version: int = 0) -> str:
