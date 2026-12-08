@@ -11,6 +11,7 @@ import 'activity_screen.dart';
 import 'group_screen.dart';
 import 'groups_screen.dart';
 import 'home_screen.dart';
+import 'login_screen.dart';
 import 'profile_screen.dart';
 
 /// Il gruppo usato da "Nuova spesa" quando arriva da un'icona della home
@@ -49,9 +50,12 @@ class _MainShellState extends State<MainShell> {
   StreamSubscription<Uri>? _linkSub;
   String? _lastLink;
 
+  bool _sessionExpired = false;
+
   @override
   void initState() {
     super.initState();
+    widget.api.onSessionExpired = _handleSessionExpired;
     _linkSub = _links.uriLinkStream.listen(_handleLink);
     _links.getInitialLink().then((uri) {
       if (uri != null) _handleLink(uri);
@@ -88,6 +92,22 @@ class _MainShellState extends State<MainShell> {
     }
   }
 
+  /// Sessione rifiutata dal server: torna al login una sola volta.
+  void _handleSessionExpired() {
+    if (_sessionExpired || !mounted) return;
+    _sessionExpired = true;
+    unawaited(widget.api.saveToken(null));
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(
+        builder: (_) => LoginScreen(
+          api: widget.api,
+          notice: 'La sessione è scaduta: entra di nuovo.',
+        ),
+      ),
+      (route) => false,
+    );
+  }
+
   Future<void> _newGroupFromQuickAction({required bool openExpense}) async {
     final created = await showNewGroupSheet(context, api: widget.api);
     if (created == null || !mounted) return;
@@ -120,6 +140,7 @@ class _MainShellState extends State<MainShell> {
 
   @override
   void dispose() {
+    widget.api.onSessionExpired = null;
     _linkSub?.cancel();
     super.dispose();
   }

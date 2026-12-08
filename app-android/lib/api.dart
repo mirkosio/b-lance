@@ -176,6 +176,10 @@ class Api {
   String? pendingMutationError;
   bool _flushingMutations = false;
 
+  /// Chiamata quando il server rifiuta il token (401): la shell riporta
+  /// l'utente al login invece di lasciarlo in una schermata che non carica.
+  void Function()? onSessionExpired;
+
   String _cacheScope([String? value]) {
     final active = value ?? token ?? '';
     try {
@@ -353,6 +357,10 @@ class Api {
               pendingMutationError =
                   'Il server ha rifiutato una modifica in coda.';
             }
+            // Rifiuto definitivo: scartala e passa alla successiva. Prima
+            // una sola modifica invalida restava in testa e bloccava tutta
+            // la coda per sempre. 401/408/429 e i 5xx restano da riprovare.
+            if (![401, 408, 429].contains(response.$1)) continue;
           }
         } on Exception {
           // Riprova al prossimo caricamento o aggiornamento manuale.
@@ -471,6 +479,12 @@ class Api {
         lastResponseFromCache = true;
         return jsonDecode(cached);
       }
+    }
+    if (status == 401 &&
+        token != null &&
+        path != '/api/login' &&
+        path != '/api/register') {
+      onSessionExpired?.call();
     }
     if (status >= 400) {
       if (queuedClientId != null) {
