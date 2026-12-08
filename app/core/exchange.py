@@ -236,6 +236,20 @@ def get_rate(from_currency: str, to_currency: str, manual: str | Decimal | None 
     return dst_rate / src_rate
 
 
+def rate_snapshot(rate: Decimal) -> str:
+    """Tasso compatto da salvare in `fx_rate` (VARCHAR(30)).
+
+    Una divisione Decimal può produrre 28+ cifre: SQLite le accetta, Postgres
+    no. Il tasso salvato è solo uno snapshot leggibile (i saldi usano
+    `base_amount_minor`, calcolato con la precisione piena al registro), quindi
+    10 cifre significative bastano e restano entro il vincolo del database.
+    """
+    value = Decimal(str(rate))
+    if not value.is_finite() or value <= 0:
+        raise ExchangeError(f"tasso non valido: {rate}")
+    return format(value, ".10g")
+
+
 def convert(
     amount_minor: int,
     from_currency: str,

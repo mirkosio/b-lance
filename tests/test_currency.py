@@ -191,6 +191,11 @@ def test_foreign_currency_expense_converts(client):
     assert "+13,70 €" in page
     # la spesa si mostra in THB
     assert "1.000,00 ฿" in page
+    # Postgres applica VARCHAR(30): il tasso snapshot deve restarci dentro.
+    detail = client.get(f"/api/groups/{gid}").json()
+    expense = next(e for e in detail["expenses"] if e["description"] == "Cena thai")
+    assert len(expense["fx_rate"]) <= 30
+    assert Decimal(expense["fx_rate"]) > 0
 
 
 def test_expense_paid_by_non_member_rejected(client):

@@ -90,6 +90,7 @@ from .database import get_db, init_db
 from .email_flow import (
     EmailUnavailable,
     consume_token,
+    discard_tokens,
     is_verified,
     new_token,
     send_mail,
@@ -702,6 +703,7 @@ def register(
     if verification_required():
         if not smtp_configured():
             # Meglio non creare un account che nessuno potrebbe confermare.
+            discard_tokens(db, user.id)
             db.delete(user)
             db.commit()
             return templates.TemplateResponse(
@@ -729,6 +731,7 @@ def register(
                 "Se non hai creato tu questo account, ignora il messaggio.\n",
             )
         except EmailUnavailable:
+            discard_tokens(db, user.id)
             db.delete(user)
             db.commit()
             return templates.TemplateResponse(
@@ -3268,7 +3271,7 @@ async def add_expense(
             raise MoneyError("chi ha pagato non è un membro del gruppo")
 
         # Conversione in valuta base (se diversa) con tasso al registro.
-        from .core.exchange import convert, get_rate
+        from .core.exchange import convert, get_rate, rate_snapshot
 
         if exp_code == group.base_currency:
             base_amount_minor = amount_minor
@@ -3280,7 +3283,7 @@ async def add_expense(
             base_amount_minor = convert(
                 amount_minor, exp_code, group.base_currency, manual=manual
             )
-            rate_str = str(rate)
+            rate_str = rate_snapshot(rate)
 
         # Quote: per even si divide la base; per exact/percent servono i campi.
         if method == SplitMethod.EVEN:

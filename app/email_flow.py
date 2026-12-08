@@ -16,7 +16,7 @@ import smtplib
 from datetime import timedelta
 from email.message import EmailMessage
 
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from .auth import SECRET_KEY
@@ -89,6 +89,18 @@ def consume_token(db: Session, raw: str, kind: str) -> EmailToken | None:
         if row.expires_at < now:
             return None
     return row
+
+
+def discard_tokens(db: Session, user_id: int, kind: str | None = None) -> None:
+    """Elimina i token di un account annullato prima di cancellare l'utente.
+
+    Su SQLite il vincolo di foreign key non è attivo per default: un token
+    orfano passava inosservato. Postgres rifiuta la DELETE dell'utente.
+    """
+    stmt = delete(EmailToken).where(EmailToken.user_id == user_id)
+    if kind is not None:
+        stmt = stmt.where(EmailToken.kind == kind)
+    db.execute(stmt)
 
 
 def is_verified(db: Session, user_id: int) -> bool:

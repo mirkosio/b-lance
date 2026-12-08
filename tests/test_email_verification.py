@@ -11,8 +11,11 @@ import re
 import pytest
 from fastapi.testclient import TestClient
 
-from app.database import Base, engine
+from sqlalchemy import func, select
+
+from app.database import Base, SessionLocal, engine
 from app.main import app
+from app.models import EmailToken
 
 
 class FakeSMTP:
@@ -200,3 +203,8 @@ def test_invio_email_fallito_non_lascia_account(client: TestClient, email_on, mo
         follow_redirects=False,
     )
     assert denied.status_code == 400
+    # Su Postgres un token orfano blocca la DELETE dell'utente: non deve
+    # restare nulla dopo il fallimento dell'invio.
+    with SessionLocal() as db:
+        count = db.scalar(select(func.count()).select_from(EmailToken))
+        assert count == 0
