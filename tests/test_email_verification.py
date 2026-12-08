@@ -13,8 +13,7 @@ from fastapi.testclient import TestClient
 
 from sqlalchemy import func, select
 
-from app.database import Base, SessionLocal, engine
-from app.main import app
+from app.database import SessionLocal
 from app.models import EmailToken
 
 
@@ -49,13 +48,6 @@ def email_on(monkeypatch):
     FakeSMTP.messages = []
     return FakeSMTP.messages
 
-
-@pytest.fixture()
-def client():
-    Base.metadata.drop_all(bind=engine)
-    Base.metadata.create_all(bind=engine)
-    with TestClient(app, base_url="https://b-lance.test") as c:
-        yield c
 
 
 def _token_from(messages: list[str], marker: str) -> str:

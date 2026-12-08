@@ -6,8 +6,6 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.core.wallets import clean_wallet
-from app.database import Base, engine
-from app.main import app
 
 
 def test_validazione_handles() -> None:
@@ -21,13 +19,6 @@ def test_validazione_handles() -> None:
     with pytest.raises(ValueError):
         clean_wallet("sconosciuto", "abc")
 
-
-@pytest.fixture()
-def client():
-    Base.metadata.drop_all(bind=engine)
-    Base.metadata.create_all(bind=engine)
-    with TestClient(app) as c:
-        yield c
 
 
 def test_salvataggio_web_e_pulsante_nel_gruppo(client: TestClient) -> None:

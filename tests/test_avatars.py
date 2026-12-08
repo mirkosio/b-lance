@@ -8,8 +8,6 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.avatars import clean_color, decode_photo, preset_svg
-from app.database import Base, engine
-from app.main import app
 
 
 def test_colori_e_disegni() -> None:
@@ -30,13 +28,6 @@ def test_foto_jpeg_minima() -> None:
     with pytest.raises(ValueError):
         decode_photo("data:image/gif;base64,AAAA")
 
-
-@pytest.fixture()
-def client():
-    Base.metadata.drop_all(bind=engine)
-    Base.metadata.create_all(bind=engine)
-    with TestClient(app) as c:
-        yield c
 
 
 def _register(client: TestClient) -> None:

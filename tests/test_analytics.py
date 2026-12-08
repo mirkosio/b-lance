@@ -2,20 +2,11 @@
 
 from __future__ import annotations
 
-import pytest
 from fastapi.testclient import TestClient
 
-from app.database import Base, SessionLocal, engine
-from app.main import app
+from app.database import SessionLocal
 from app.models import UsageEvent
 
-
-@pytest.fixture()
-def client():
-    Base.metadata.drop_all(bind=engine)
-    Base.metadata.create_all(bind=engine)
-    with TestClient(app) as c:
-        yield c
 
 
 def count_events() -> int:

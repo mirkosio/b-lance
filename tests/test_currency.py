@@ -5,7 +5,6 @@ from __future__ import annotations
 from decimal import Decimal
 
 import pytest
-from fastapi.testclient import TestClient
 from hypothesis import given, strategies as st
 
 from app.core.currencies import (
@@ -16,8 +15,6 @@ from app.core.currencies import (
 )
 from app.core.exchange import ExchangeError, convert, get_rate, has_rate
 from app.core.money import format_amount, parse_user_amount, to_major, to_minor
-from app.database import Base, engine
-from app.main import app
 
 # ---------------------------------------------------------------- valute
 
@@ -130,13 +127,6 @@ def test_minor_roundtrip_exp3(cents: int) -> None:
 
 # ---------------------------------------------------------------- end-to-end
 
-
-@pytest.fixture()
-def client():
-    Base.metadata.drop_all(bind=engine)
-    Base.metadata.create_all(bind=engine)
-    with TestClient(app) as c:
-        yield c
 
 
 def _reg(client, name, email):

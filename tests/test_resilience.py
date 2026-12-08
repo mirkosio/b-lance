@@ -17,18 +17,9 @@ from sqlalchemy.exc import OperationalError
 
 from app import main as app_main
 from app.auth import hash_password
-from app.database import Base, SessionLocal, engine
-from app.main import app
+from app.database import SessionLocal
 from app.models import GroupMember, User
 
-
-@pytest.fixture()
-def client():
-    """Client di test con database pulito per ogni test."""
-    Base.metadata.drop_all(bind=engine)
-    Base.metadata.create_all(bind=engine)
-    with TestClient(app) as c:
-        yield c
 
 
 def _group_id(client: TestClient) -> int:

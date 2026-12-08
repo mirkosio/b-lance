@@ -6,7 +6,6 @@ import re
 
 from fastapi.testclient import TestClient
 
-from app.database import Base, engine
 from app.main import app
 
 
@@ -18,12 +17,7 @@ def _register(client: TestClient, name: str, email: str) -> None:
     )
 
 
-def setup_module():
-    Base.metadata.drop_all(bind=engine)
-    Base.metadata.create_all(bind=engine)
-
-
-def test_amicizia_e_invito_nel_gruppo() -> None:
+def test_amicizia_e_invito_nel_gruppo(client: TestClient) -> None:
     with TestClient(app) as marco, TestClient(app) as luca:
         _register(marco, "Marco", "marco@example.com")
         _register(luca, "Luca", "luca@example.com")
@@ -69,7 +63,7 @@ def test_amicizia_e_invito_nel_gruppo() -> None:
         assert r.status_code in (200, 303)
 
 
-def test_ricerca_sconosciuta_non_crea_niente() -> None:
+def test_ricerca_sconosciuta_non_crea_niente(client: TestClient) -> None:
     with TestClient(app) as c:
         _register(c, "Sara", "sara@example.com")
         r = c.post(
@@ -81,7 +75,7 @@ def test_ricerca_sconosciuta_non_crea_niente() -> None:
         assert "Nessun utente" in r.text
 
 
-def test_api_amicizie() -> None:
+def test_api_amicizie(client: TestClient) -> None:
     with TestClient(app) as c:
         a = c.post(
             "/api/register",

@@ -3,10 +3,13 @@ import os
 import shutil
 import tempfile
 
+import pytest
+from fastapi.testclient import TestClient
+
 # I test devono essere deterministici e NON devono mai toccare il database di
-# sviluppo: con 22 fixture che fanno drop_all(), puntare al sqlite della root
-# cancellava b-lance.db a ogni esecuzione. Il percorso viene scelto qui, prima
-# che qualsiasi modulo di test importi app.database e crei l'engine.
+# sviluppo: con 22 fixture che facevano drop_all(), puntare al sqlite della
+# root cancellava b-lance.db a ogni esecuzione. Il percorso viene scelto qui,
+# prima che qualsiasi modulo di test importi app.database e crei l'engine.
 os.environ.setdefault("BLANCE_FX_LIVE", "0")
 os.environ.setdefault("SECRET_KEY", "test-secret-key-non-produzione")
 
@@ -21,3 +24,19 @@ else:
     _TEST_DB = os.path.join(_TEST_DB_DIR, "test.db")
     os.environ["DATABASE_URL"] = "sqlite:///" + _TEST_DB
     atexit.register(shutil.rmtree, _TEST_DB_DIR, True)
+
+from app.database import Base, engine  # noqa: E402
+from app.main import app  # noqa: E402
+
+
+@pytest.fixture()
+def client():
+    """Unica fixture client: database pulito per ogni test.
+
+    In precedenza era duplicata in 21 file, con il rischio che una copia
+    dimenticata riportasse al database di sviluppo.
+    """
+    Base.metadata.drop_all(bind=engine)
+    Base.metadata.create_all(bind=engine)
+    with TestClient(app) as c:
+        yield c
