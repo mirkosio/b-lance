@@ -124,12 +124,6 @@
     }
   }
 
-  /* ------------------------------------------- 3. cambio pagina morbido */
-  function softNavigation() {
-    if (reduced || !document.startViewTransition) return;
-    // Il browser fa la transizione da solo: qui basta non impedirlo.
-  }
-
   // 4. barra di avanzamento lettura: una riga che si riempie mentre leggi.
   // Mostrata solo se la pagina è più alta di una paio di viewport.
   function startReadProgress() {
@@ -189,12 +183,31 @@
     update();
   }
 
+  /* ------------------------------------------- 6. menu pubblico mobile */
+  // <details> si apre con un tocco ma non si chiude da solo: Escape e click
+  // fuori lo richiudono, restituendo il focus al summary.
+  function startPublicMenu() {
+    if (!document.querySelector) return;
+    document.addEventListener('click', function (event) {
+      var open = document.querySelector('.public-menu[open]');
+      if (open && !open.contains(event.target)) open.open = false;
+    });
+    document.addEventListener('keydown', function (event) {
+      if (event.key !== 'Escape') return;
+      var open = document.querySelector('.public-menu[open]');
+      if (!open) return;
+      open.open = false;
+      var summary = open.querySelector('summary');
+      if (summary) summary.focus();
+    });
+  }
+
   function start() {
     startCounters();
     watchForms();
-    softNavigation();
     startReadProgress();
     startTopbar();
+    startPublicMenu();
   }
 
   if (document.readyState === 'loading') {

@@ -372,7 +372,8 @@ const Aurora = ({
       if (!s.intro || reduce) state.reveal = 1;
       else if (state.reveal < 1) state.reveal = Math.min(1, state.reveal + dt / INTRO_SECONDS);
       render();
-      raf = requestAnimationFrame(frame);
+      // Con "riduci il movimento" un solo frame basta: niente loop inutile.
+      if (!reduce) raf = requestAnimationFrame(frame);
     };
 
     const wake = () => {

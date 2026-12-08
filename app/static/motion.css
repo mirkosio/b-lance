@@ -461,4 +461,10 @@
   .btn.is-busy::after {
     border-top-color: rgba(255, 255, 255, 0.9);
   }
+  /* La regola globale non raggiunge i pseudo-elementi delle view transitions. */
+  @view-transition { navigation: none; }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none !important;
+  }
 }

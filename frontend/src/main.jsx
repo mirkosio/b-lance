@@ -223,6 +223,7 @@ if (!reduce && document.body.classList.contains('landing')) {
 
 /* ============================================================ movimento */
 if (!reduce) {
+  try {
   const lenis = new Lenis({ duration: 1.05, smoothWheel: true, touchMultiplier: 1.3 });
   window.__blLenis = lenis;
   lenis.on('scroll', ScrollTrigger.update);
@@ -260,7 +261,9 @@ if (!reduce) {
     // conservare il salto nativo che porta il focus su #main.
     if (link.classList.contains('skip-link') || link.closest('.info-toc')) return;
     link.addEventListener('click', (event) => {
-      const target = document.querySelector(link.getAttribute('href'));
+      const href = link.getAttribute('href');
+      if (!href || href === '#') return;
+      const target = document.querySelector(href);
       if (!target) return;
       event.preventDefault();
       lenis.scrollTo(target, { offset: -20 });
@@ -519,7 +522,11 @@ if (!reduce) {
       });
     });
   }
+  } catch (error) {
+    // Un'animazione che fallisce non deve impedire il resto della pagina.
+    console.warn('b-lance: animazioni non inizializzate', error);
+  }
 }
 
-/* SplitText è montato dopo: un refresh allinea trigger e pin. */
+/* Un refresh dopo il caricamento allinea trigger e pin. */
 window.addEventListener('load', () => ScrollTrigger.refresh());
