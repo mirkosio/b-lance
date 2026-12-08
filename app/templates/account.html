@@ -225,12 +225,12 @@
     }
   );
 
-  color.addEventListener('change', function () {
+  if (color) color.addEventListener('change', function () {
     background.value = color.value;
     save();
   });
 
-  file.addEventListener('change', function () {
+  if (file) file.addEventListener('change', function () {
     var chosen = file.files && file.files[0];
     if (!chosen) return;
     var reader = new FileReader();

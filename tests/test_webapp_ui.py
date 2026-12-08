@@ -119,7 +119,7 @@ def test_motion_assets_are_served_and_respect_reduced_motion(
 ) -> None:
     page = client.get("/").text
     assert re.search(r'href="/static/motion\.css\?v=\d+"', page)
-    assert 'src="/static/motion.js?v=5"' in page
+    assert 'src="/static/motion.js?v=6"' in page
     # Il movimento parte solo se l'utente non l'ha disattivato.
     assert "prefers-reduced-motion: reduce" in page
 

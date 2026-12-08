@@ -52,11 +52,11 @@
   <meta property="og:image:alt" content="b-lance — dividi le spese, non le amicizie">
   <meta name="twitter:card" content="summary_large_image">
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,400..600,0..100,0..1&family=Inter:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="/static/app.css?v=60">
-  <link rel="stylesheet" href="/static/motion.css?v=5">
+  <link rel="preload" href="/static/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/static/fonts/fraunces-400-600-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/static/fonts.css?v=1">
+  <link rel="stylesheet" href="/static/app.css?v=61">
+  <link rel="stylesheet" href="/static/motion.css?v=6">
 </head>
 <body class="{% block body_class %}{% if user %}authed{% else %}guest{% endif %}{% endblock %}">
 <a class="skip-link" href="#main">Salta al contenuto</a>
@@ -183,7 +183,7 @@
       <b>{{ user.name }}</b>
       <span>Profilo e impostazioni</span>
     </div>
-    <svg class="chev" width="18" height="18"><use href="#i-chevron"></use></svg>
+    <svg class="chev" width="18" height="18" aria-hidden="true"><use href="#i-chevron"></use></svg>
   </a>
 </aside>
 
@@ -202,7 +202,7 @@
   </a>
   <span class="right">
     <button class="icon-btn" type="button" data-theme-toggle aria-label="Cambia tema">
-      <svg width="19" height="19"><use href="#i-moon"></use></svg>
+      <svg width="19" height="19" aria-hidden="true"><use href="#i-moon"></use></svg>
     </button>
     <a class="avatar-link" href="/account" aria-label="Profilo di {{ user.name }}">
       {{ avatar_html(request, user, 40) | safe }}
@@ -234,7 +234,7 @@
   </nav>
   <span class="right">
     <button class="icon-btn" type="button" data-theme-toggle aria-label="Cambia tema">
-      <svg width="19" height="19"><use href="#i-moon"></use></svg>
+      <svg width="19" height="19" aria-hidden="true"><use href="#i-moon"></use></svg>
     </button>
     <a data-analytics="login_start" class="btn sm ghost" href="/login">Accedi</a>
     <a data-analytics="register_start" class="btn sm" href="/register">Registrati</a>
@@ -304,7 +304,7 @@
 {% endif %}
 
 <!-- Contenitore toast: gli errori arrivano qui, non come pagina nera -->
-<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+<div class="toasts" id="toasts"></div>
 
 <script>
 (function () {
@@ -333,10 +333,10 @@
     el.setAttribute('role', tipo === 'ok' ? 'status' : 'alert');
     var icon = tipo === 'ok' ? '#i-check' : (tipo === 'info' ? '#i-info' : '#i-alert');
     el.innerHTML =
-      '<svg class="ticon" width="18" height="18"><use href="' + icon + '"></use></svg>' +
+      '<svg class="ticon" width="18" height="18" aria-hidden="true"><use href="' + icon + '"></use></svg>' +
       '<span class="msg"></span>' +
       '<button class="x" type="button" aria-label="Chiudi">' +
-      '<svg width="15" height="15"><use href="#i-x"></use></svg></button>';
+      '<svg width="15" height="15" aria-hidden="true"><use href="#i-x"></use></svg></button>';
     el.querySelector('.msg').textContent = msg || 'Operazione non riuscita';
     el.querySelector('.x').addEventListener('click', function () { el.remove(); });
     box.appendChild(el);
@@ -694,9 +694,13 @@
   update();
 })();
 </script>
-<script src="/static/motion.js?v=5" defer></script>
-<link rel="stylesheet" href="/static/build/blance.css?v=55">
-<script type="module" src="/static/build/blance.js?v=55"></script>
+<script src="/static/motion.js?v=6" defer></script>
+{# React/GSAP/Lenis servono solo alle pagine editoriali: l'area applicativa
+   resta leggera e non esegue animazioni che non usa. #}
+{% if 'site-v2' in self.body_class() %}
+<link rel="stylesheet" href="/static/build/blance.css?v=56">
+<script type="module" src="/static/build/blance.js?v=56"></script>
+{% endif %}
 {% if request.url.path not in ('/demo', '/cashier-link') %}
 <div class="consent-bar" id="consent-bar" hidden role="region" aria-label="Preferenze statistiche">
   <p>Puoi accettare statistiche d'uso anonime: contiamo solo quante persone usano il sito. Nessun cookie di tracciamento, nessun dato personale.</p>

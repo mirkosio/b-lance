@@ -269,8 +269,8 @@ _CONTENT_SECURITY_POLICY = (
     "frame-ancestors 'none'; "
     "form-action 'self'; "
     "script-src 'self' 'unsafe-inline'; "
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
-    "font-src 'self' https://fonts.gstatic.com data:; "
+    "style-src 'self' 'unsafe-inline'; "
+    "font-src 'self' data:; "
     "img-src 'self' data: blob:; "
     "connect-src 'self'; "
     "worker-src 'self' blob:"
@@ -3585,11 +3585,9 @@ def public_share_page(token: str, request: Request, db: Session = Depends(get_db
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="b-lance">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,400..600,0..100,0..1&family=Inter:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="/static/app.css?v=60">
-  <link rel="stylesheet" href="/static/motion.css?v=5">
+  <link rel="stylesheet" href="/static/fonts.css?v=1">
+  <link rel="stylesheet" href="/static/app.css?v=61">
+  <link rel="stylesheet" href="/static/motion.css?v=6">
 </head>
 <body class="guest">
 <a class="skip-link" href="#main">Salta al contenuto</a>

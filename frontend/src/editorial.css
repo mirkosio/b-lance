@@ -1109,12 +1109,6 @@ html:not(.js-anim) .s-pin-hint { display: none; }
   .s-receipt-share.is-updated strong { animation: none !important; }
 }
 
-/* SplitText: le parole non vanno mai centrate, il titolo resta a sinistra. */
-.s-display .split-parent,
-.s-display .split-word,
-.s-h2 .split-word,
-.s-final-title .split-word { text-align: left !important; }
-
 /* Il cursore della mano sui pulsanti magnetici resta un link. */
 #rb-magnet-1, #rb-magnet-2, #rb-magnet-3 { display: inline-block; }
 #rb-magnet-1 a, #rb-magnet-2 a, #rb-magnet-3 a { cursor: pointer; }
@@ -1341,11 +1335,5 @@ body.site-v2 .consent-bar :focus-visible { outline-color: var(--bl-focus-dark); 
 .s-btn[aria-busy="true"], .s-btn:disabled { opacity: 0.6; pointer-events: none; }
 .s-btn.is-success { background: var(--s-sage); border-color: var(--s-sage); }
 
-/* Superfici dell'area applicativa: stesso gradiente, adattato al tema. */
-body:not(.site-v2) .sidebar,
-body:not(.site-v2) .topbar,
-body:not(.site-v2) .card,
-body:not(.site-v2) .stat,
-body:not(.site-v2) .site-footer {
-  background-image: linear-gradient(155deg, var(--bg) 0%, var(--bg-soft) 55%, var(--bg) 100%);
-}
+/* Le superfici dell'area applicativa sono definite in app.css: questo bundle
+   serve solo alle pagine editoriali (site-v2). */
