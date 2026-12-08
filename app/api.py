@@ -56,7 +56,7 @@ from .core.exchange import (
     convert, current_rates, get_rate, rate_date, rate_snapshot, rate_source,
 )
 from .core.money import MoneyError, format_amount, parse_user_amount
-from .core.recurring import FREQUENCIES, materialize_due
+from .core.recurring import FREQUENCIES, deactivate_rules_for_user, materialize_due
 from .core.share import share_expires_at, share_is_expired
 from .core.splitting import SplitMethod, compute_shares
 from .database import get_db
@@ -1403,6 +1403,7 @@ def api_remove_member(
             )
         raise HTTPException(400, detail=detail)
 
+    deactivate_rules_for_user(db, group.id, target_user_id)
     db.delete(target)
     db.commit()
     return {"ok": True}

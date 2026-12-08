@@ -1,0 +1,292 @@
+"""Percorsi critici ancora scoperti dall'audit: export, ricorrenze, sessioni,
+idempotenza offline, CSV e password lunghe.
+"""
+
+from __future__ import annotations
+
+import uuid
+from datetime import datetime, timedelta, timezone
+
+import pytest
+from fastapi.testclient import TestClient
+from hypothesis import given, strategies as st
+from sqlalchemy import select
+
+from app.auth import hash_password, verify_password
+from app.core.csv_import import MAX_BYTES, MAX_ROWS, ImportError_, parse_csv
+from app.core.money import split_evenly
+from app.core.recurring import next_occurrence
+from app.database import SessionLocal
+from app.models import Payment
+
+
+def _register(client: TestClient, name: str, email: str) -> dict:
+    r = client.post(
+        "/api/register",
+        json={"name": name, "email": email, "password": "secret123"},
+    )
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+def _auth(user: dict) -> dict:
+    return {"Authorization": f"Bearer {user['token']}"}
+
+
+def _group(client: TestClient, user: dict, name: str = "Weekend") -> dict:
+    r = client.post(
+        "/api/groups", json={"name": name, "base_currency": "EUR"},
+        headers=_auth(user),
+    )
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+def _count_expenses(client: TestClient, user: dict, gid: int, description: str) -> int:
+    detail = client.get(f"/api/groups/{gid}", headers=_auth(user)).json()
+    return sum(1 for e in detail["expenses"] if e["description"] == description)
+
+
+# ------------------------------------------------------------------- export
+def test_export_account_contiene_dati_e_non_secret(client: TestClient) -> None:
+    client.post(
+        "/register",
+        data={"name": "Marco", "email": "marco@example.com", "password": "secret123"},
+        follow_redirects=False,
+    )
+    r = client.post(
+        "/groups/new",
+        data={"name": "Viaggio", "kind": "trip", "base_currency": "EUR"},
+        follow_redirects=False,
+    )
+    gid = int(r.headers["location"].rstrip("/").split("/")[-1].split("?")[0])
+    client.post(
+        f"/groups/{gid}/expenses",
+        data={
+            "description": "Cena", "amount": "30", "paid_by": "1",
+            "members": ["1"], "split_method": "even",
+        },
+        follow_redirects=False,
+    )
+
+    r = client.get("/account/export")
+    assert r.status_code == 200
+    assert r.headers["content-disposition"].startswith("attachment")
+    payload = r.json()
+    assert payload["account"]["email"] == "marco@example.com"
+    assert any(e["description"] == "Cena" for e in payload["expenses"])
+    assert any(m["group_id"] == gid for m in payload["memberships"])
+    assert "password_hash" not in payload["account"]
+    assert "token" not in payload
+    assert "session_version" not in payload["account"]
+
+
+def test_csv_export_non_esegue_formule(client: TestClient) -> None:
+    client.post(
+        "/register",
+        data={"name": "Marco", "email": "marco@example.com", "password": "secret123"},
+        follow_redirects=False,
+    )
+    r = client.post(
+        "/groups/new",
+        data={"name": "=1+1", "kind": "trip", "base_currency": "EUR"},
+        follow_redirects=False,
+    )
+    gid = int(r.headers["location"].rstrip("/").split("/")[-1].split("?")[0])
+    client.post(
+        f"/groups/{gid}/expenses",
+        data={
+            "description": "@SUM(A1:A9)", "amount": "10", "paid_by": "1",
+            "members": ["1"], "split_method": "even",
+        },
+        follow_redirects=False,
+    )
+    csv_text = client.get(f"/groups/{gid}/export.csv").text
+    assert "'=1+1" in csv_text
+    assert "'@SUM(A1:A9)" in csv_text
+
+
+def test_csv_import_rispetta_limiti() -> None:
+    with pytest.raises(ImportError_):
+        parse_csv(b"a,b\n" + b"x" * (MAX_BYTES + 1))
+    rows = "a,b\n" + "x,y\n" * (MAX_ROWS + 2)
+    with pytest.raises(ImportError_):
+        parse_csv(rows.encode())
+
+
+# --------------------------------------------------------------- idempotenza
+def test_client_id_idempotente_per_spese_e_pagamenti(client: TestClient) -> None:
+    a = _register(client, "Marco", "marco@example.com")
+    b = _register(client, "Luca", "luca@example.com")
+    g1 = _group(client, a)
+    g2 = _group(client, a, "Altro gruppo")
+    client.post(
+        "/api/groups/join", json={"code": g1["invite_code"]}, headers=_auth(b)
+    )
+    cid = str(uuid.uuid4())
+    payload = {
+        "description": "Cena", "amount": "30.00",
+        "paid_by": a["user"]["id"], "members": [a["user"]["id"]],
+        "client_id": cid,
+    }
+    first = client.post(
+        f"/api/groups/{g1['id']}/expenses", json=payload, headers=_auth(a)
+    )
+    second = client.post(
+        f"/api/groups/{g1['id']}/expenses", json=payload, headers=_auth(a)
+    )
+    assert first.status_code == second.status_code == 200
+    assert first.json()["id"] == second.json()["id"]
+    assert _count_expenses(client, a, g1["id"], "Cena") == 1
+
+    # Lo stesso client_id non può essere riutilizzato in un altro gruppo.
+    reused = client.post(
+        f"/api/groups/{g2['id']}/expenses", json=payload, headers=_auth(a)
+    )
+    assert reused.status_code == 409
+
+    payment = {
+        "from_user": b["user"]["id"], "to_user": a["user"]["id"],
+        "amount": "5.00", "client_id": str(uuid.uuid4()),
+    }
+    p1 = client.post(
+        f"/api/groups/{g1['id']}/payments", json=payment, headers=_auth(a)
+    )
+    p2 = client.post(
+        f"/api/groups/{g1['id']}/payments", json=payment, headers=_auth(a)
+    )
+    assert p1.status_code == p2.status_code == 200
+    assert p1.json()["id"] == p2.json()["id"]
+    with SessionLocal() as db:
+        rows = db.scalars(
+            select(Payment).where(Payment.group_id == g1["id"])
+        ).all()
+        assert len(rows) == 1
+
+
+# ------------------------------------------------------------------ sessioni
+def test_sessione_scaduta_e_token_malformato(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    user = _register(client, "Marco", "marco@example.com")
+    assert client.get("/api/me", headers=_auth(user)).status_code == 200
+    monkeypatch.setattr("app.auth.SESSION_MAX_AGE", -1)
+    assert client.get("/api/me", headers=_auth(user)).status_code == 401
+    assert client.get(
+        "/api/me", headers={"Authorization": "Bearer non-un-token"}
+    ).status_code == 401
+
+
+def test_cambio_password_revoca_le_altre_sessioni(client: TestClient) -> None:
+    user = _register(client, "Marco", "marco@example.com")
+    old = _auth(user)
+    r = client.post(
+        "/api/me/password",
+        json={"current": "secret123", "new": "nuovapassword"},
+        headers=old,
+    )
+    assert r.status_code == 200, r.text
+    assert client.get("/api/me", headers=old).status_code == 401
+    new = {"Authorization": f"Bearer {r.json()['token']}"}
+    assert client.get("/api/me", headers=new).status_code == 200
+
+
+def test_password_oltre_72_byte_funziona(client: TestClient) -> None:
+    long_password = "b-lance-" + "x" * 120
+    r = client.post(
+        "/register",
+        data={
+            "name": "Marco", "email": "marco@example.com", "password": long_password,
+        },
+        follow_redirects=False,
+    )
+    assert r.status_code == 303, r.text
+    ok = client.post(
+        "/login",
+        data={"email": "marco@example.com", "password": long_password},
+        follow_redirects=False,
+    )
+    assert ok.status_code == 303
+    client.post("/logout", follow_redirects=False)
+    bad = client.post(
+        "/login",
+        data={"email": "marco@example.com", "password": long_password + "y"},
+        follow_redirects=False,
+    )
+    assert bad.status_code == 400
+    # Gli hash storici senza pre-hash restano validi.
+    legacy = hash_password("vecchia")
+    assert verify_password("vecchia", legacy)
+    assert verify_password("sbagliata", legacy) is False
+
+
+# ---------------------------------------------------------------- ricorrenze
+def test_next_occurrence_fine_mese_e_frequenze() -> None:
+    jan = datetime(2026, 1, 31, tzinfo=timezone.utc)
+    assert next_occurrence(jan, "monthly").day == 28
+    assert next_occurrence(jan, "yearly").year == 2027
+    assert next_occurrence(jan, "weekly") == jan + timedelta(days=7)
+    assert next_occurrence(jan, "daily", 3) == jan + timedelta(days=3)
+    with pytest.raises(ValueError):
+        next_occurrence(jan, "ora")
+
+
+def test_ricorrenza_catchup_idempotente_e_disattivazione(
+    client: TestClient,
+) -> None:
+    a = _register(client, "Marco", "marco@example.com")
+    b = _register(client, "Luca", "luca@example.com")
+    group = _group(client, a)
+    gid = group["id"]
+    client.post(
+        "/api/groups/join", json={"code": group["invite_code"]}, headers=_auth(b)
+    )
+    start = (datetime.now(timezone.utc) - timedelta(days=2)).isoformat()
+    rule = client.post(
+        f"/api/groups/{gid}/recurring",
+        json={
+            "description": "Affitto", "amount": "6.00",
+            "paid_by": a["user"]["id"],
+            "members": [a["user"]["id"], b["user"]["id"]],
+            "frequency": "daily", "interval": 1, "start_date": start,
+        },
+        headers=_auth(a),
+    )
+    assert rule.status_code == 200, rule.text
+    rule_id = rule.json()["rule"]["id"]
+    assert _count_expenses(client, a, gid, "Affitto") >= 2
+    created = _count_expenses(client, a, gid, "Affitto")
+    client.get(f"/api/groups/{gid}", headers=_auth(a))
+    assert _count_expenses(client, a, gid, "Affitto") == created  # idempotente
+
+    # Saldo dell'altro membro azzerato: ora può uscire e la regola si ferma.
+    detail = client.get(f"/api/groups/{gid}", headers=_auth(a)).json()
+    b_net = next(
+        m["net_minor"] for m in detail["members"]
+        if m["user_id"] == b["user"]["id"]
+    )
+    assert b_net < 0
+    client.post(
+        f"/api/groups/{gid}/payments",
+        json={
+            "from_user": b["user"]["id"], "to_user": a["user"]["id"],
+            "amount": f"{abs(b_net) / 100:.2f}",
+        },
+        headers=_auth(a),
+    )
+    removed = client.delete(
+        f"/api/groups/{gid}/members/{b['user']['id']}", headers=_auth(a)
+    )
+    assert removed.status_code == 200, removed.text
+    client.get(f"/api/groups/{gid}", headers=_auth(a))  # materializzazione
+    rules = client.get(f"/api/groups/{gid}/recurring", headers=_auth(a)).json()
+    assert all(r["id"] != rule_id or r["active"] is False for r in rules["rules"])
+
+
+# ------------------------------------------------------------------ proprietà
+@given(amount=st.integers(min_value=0, max_value=10**9), people=st.integers(1, 30))
+def test_split_evenly_conserva_e_limita_il_resto(amount: int, people: int) -> None:
+    shares = split_evenly(amount, people)
+    assert len(shares) == people
+    assert sum(shares) == amount
+    assert max(shares) - min(shares) <= 1

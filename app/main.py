@@ -75,7 +75,7 @@ from .core.money import (
     format_amount_plain,
     parse_user_amount,
 )
-from .core.recurring import materialize_due
+from .core.recurring import deactivate_rules_for_user, materialize_due
 from .core.csv_import import (
     ImportError_,
     guess_columns,
@@ -3145,6 +3145,7 @@ def remove_member(
             detail = f"{name} deve ancora {amount}: salda prima di toglierlo dal gruppo"
         raise HTTPException(status_code=400, detail=detail)
 
+    deactivate_rules_for_user(db, group.id, target_user_id)
     db.delete(target)
     db.commit()
     return RedirectResponse(f"/groups/{group.id}", status_code=303)

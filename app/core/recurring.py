@@ -49,6 +49,28 @@ def next_occurrence(value: datetime, frequency: str, interval: int = 1) -> datet
     raise ValueError("frequenza non valida")
 
 
+def deactivate_rules_for_user(db: Session, group_id: int, user_id: int) -> int:
+    """Ferma le ricorrenze che coinvolgono un membro rimosso.
+
+    Senza questo, una regola con `next_run` nel futuro resterebbe attiva e
+    ricomincerebbe a creare spese con un partecipante che non è più nel
+    gruppo. La disattivazione è immediata; l'utente può ricreare la regola.
+    """
+    rules = db.scalars(
+        select(RecurringExpense).where(
+            RecurringExpense.group_id == group_id,
+            RecurringExpense.active.is_(True),
+        )
+    ).all()
+    changed = 0
+    for rule in rules:
+        members = [int(x) for x in json.loads(rule.members_json or "[]")]
+        if user_id in members or rule.paid_by == user_id:
+            rule.active = False
+            changed += 1
+    return changed
+
+
 def materialize_due(db: Session, group_id: int) -> int:
     """Crea le spese ricorrenti scadute del gruppo. Ritorna quante ne ha create."""
     now = datetime.now(timezone.utc)

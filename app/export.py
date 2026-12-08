@@ -34,6 +34,18 @@ def _money(minor: int, code: str) -> str:
     return sign + format_amount(abs(value), code, symbol=True)
 
 
+def _csv_cell(value: str | None) -> str:
+    """Neutralizza le formule CSV: Excel non deve eseguire testo utente.
+
+    Una descrizione che inizia con =, +, - o @ viene preceduta da un
+    apostrofo. Il valore resta leggibile e il foglio non interpreta formule.
+    """
+    text = str(value or "")
+    if text[:1] in ("=", "+", "-", "@", "\t", "\r"):
+        return "'" + text
+    return text
+
+
 def _date(value: datetime | None) -> str:
     if value is None:
         return ""
@@ -76,14 +88,14 @@ def group_csv(db: Session, group: Group) -> str:
     names = data["names"]
     out = io.StringIO()
     writer = csv.writer(out, delimiter=";", lineterminator="\r\n")
-    writer.writerow(["B-Lance", group.name])
+    writer.writerow(["B-Lance", _csv_cell(group.name)])
     writer.writerow(["Valuta base", group.base_currency])
     writer.writerow(["Generato", datetime.now(timezone.utc).strftime("%d/%m/%Y %H:%M")])
     writer.writerow([])
     writer.writerow(["SALDI"])
     writer.writerow(["Membro", "Saldo", "Valuta"])
     for m in data["view"].members:
-        writer.writerow([m.name, _num(m.net_minor, group.base_currency), group.base_currency])
+        writer.writerow([_csv_cell(m.name), _num(m.net_minor, group.base_currency), group.base_currency])
     writer.writerow([])
     writer.writerow(["SPESE"])
     writer.writerow(
@@ -101,16 +113,16 @@ def group_csv(db: Session, group: Group) -> str:
     )
     for e in data["expenses"]:
         shares = "; ".join(
-            f"{names.get(s.user_id, '?')}: {_num(s.amount_minor, group.base_currency)}"
+            f"{_csv_cell(names.get(s.user_id, '?'))}: {_num(s.amount_minor, group.base_currency)}"
             for s in e.shares
         )
         writer.writerow(
             [
                 _date(e.created_at),
-                e.description,
+                _csv_cell(e.description),
                 category_label(e.category),
                 "Annullata" if e.voided_at else "Attiva",
-                names.get(e.paid_by, "?"),
+                _csv_cell(names.get(e.paid_by, "?")),
                 _num(e.amount_minor, e.currency),
                 e.currency,
                 _num(e.base_amount_minor, group.base_currency),
@@ -124,11 +136,11 @@ def group_csv(db: Session, group: Group) -> str:
         writer.writerow(
             [
                 _date(p.created_at),
-                names.get(p.from_user, "?"),
-                names.get(p.to_user, "?"),
+                _csv_cell(names.get(p.from_user, "?")),
+                _csv_cell(names.get(p.to_user, "?")),
                 _num(p.amount_minor, p.currency),
                 p.currency,
-                p.note or "",
+                _csv_cell(p.note),
             ]
         )
     # BOM: Excel italiano apre subito le lettere accentate.
