@@ -6,13 +6,7 @@ import re
 
 from fastapi.testclient import TestClient
 
-from app.database import Base, engine
 from app.main import app
-
-
-def setup_module():
-    Base.metadata.drop_all(bind=engine)
-    Base.metadata.create_all(bind=engine)
 
 
 def _setup(client: TestClient) -> int:
@@ -29,7 +23,7 @@ def _setup(client: TestClient) -> int:
     return int(r.headers["location"].split("?")[0].rstrip("/").split("/")[-1])
 
 
-def test_qr_solo_link_interni() -> None:
+def test_qr_solo_link_interni(client: TestClient) -> None:
     with TestClient(app) as c:
         ok = c.get("/qr", params={"path": "/join/ABCD12"})
         assert ok.status_code == 200
@@ -40,7 +34,7 @@ def test_qr_solo_link_interni() -> None:
         assert bad.status_code == 400
 
 
-def test_qr_nelle_pagine_del_gruppo() -> None:
+def test_qr_nelle_pagine_del_gruppo(client: TestClient) -> None:
     with TestClient(app) as c:
         gid = _setup(c)
         page = c.get(f"/groups/{gid}").text

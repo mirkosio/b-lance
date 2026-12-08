@@ -2,12 +2,9 @@
 
 from __future__ import annotations
 
-import pytest
 from fastapi.testclient import TestClient
 
 from app.core.stats import build_stats
-from app.database import Base, engine
-from app.main import app
 
 
 class FakeExpense:
@@ -47,13 +44,6 @@ def test_build_stats_senza_spese() -> None:
     assert stats["biggest"] is None
     assert all(m["amount_minor"] == 0 for m in stats["months"])
 
-
-@pytest.fixture()
-def client():
-    Base.metadata.drop_all(bind=engine)
-    Base.metadata.create_all(bind=engine)
-    with TestClient(app) as c:
-        yield c
 
 
 def _setup(client: TestClient) -> int:

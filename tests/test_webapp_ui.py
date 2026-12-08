@@ -10,19 +10,10 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-import pytest
 from fastapi.testclient import TestClient
 
-from app.database import Base, engine
 from app.main import app
 
-
-@pytest.fixture()
-def client():
-    Base.metadata.drop_all(bind=engine)
-    Base.metadata.create_all(bind=engine)
-    with TestClient(app) as c:
-        yield c
 
 
 def _register(client: TestClient, name: str = "Marco", email: str = "marco@example.com") -> None:

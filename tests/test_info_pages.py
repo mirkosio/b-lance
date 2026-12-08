@@ -7,8 +7,7 @@ import re
 import pytest
 from fastapi.testclient import TestClient
 
-from app.database import Base, engine
-from app.main import APP_VERSION, app
+from app.main import APP_VERSION
 
 INFO_PAGES = [
     ("/come-funziona", "Come funziona"),
@@ -21,13 +20,6 @@ INFO_PAGES = [
     ("/guida-vacanza", "Dividere le spese di una vacanza"),
 ]
 
-
-@pytest.fixture()
-def client():
-    Base.metadata.drop_all(bind=engine)
-    Base.metadata.create_all(bind=engine)
-    with TestClient(app) as c:
-        yield c
 
 
 @pytest.mark.parametrize("path,title", INFO_PAGES)

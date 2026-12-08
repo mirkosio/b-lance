@@ -12,8 +12,6 @@ from app.core.csv_import import (
     parse_csv,
     validate_rows,
 )
-from app.database import Base, engine
-from app.main import app
 
 
 def test_parse_csv_e_colonne() -> None:
@@ -45,13 +43,6 @@ def test_riga_con_pagatore_sconosciuto_blocca_tutto() -> None:
     assert len(prepared) == 1
     assert len(errors) == 1 and "Riga 3" in errors[0]
 
-
-@pytest.fixture()
-def client():
-    Base.metadata.drop_all(bind=engine)
-    Base.metadata.create_all(bind=engine)
-    with TestClient(app) as c:
-        yield c
 
 
 def _setup(client: TestClient) -> int:

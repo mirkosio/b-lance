@@ -2,22 +2,12 @@
 
 from __future__ import annotations
 
-import pytest
 from fastapi.testclient import TestClient
 from itsdangerous import URLSafeSerializer
 
 from app import throttle
 from app.auth import SECRET_KEY
-from app.database import Base, engine
-from app.main import app
 
-
-@pytest.fixture()
-def client():
-    Base.metadata.drop_all(bind=engine)
-    Base.metadata.create_all(bind=engine)
-    with TestClient(app) as c:
-        yield c
 
 
 def _register(client: TestClient, name: str, email: str, password: str = "secret123"):
