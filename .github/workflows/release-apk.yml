@@ -104,7 +104,15 @@ jobs:
 
       - name: Build APK per ABI
         working-directory: app-android
-        run: flutter build apk --release --split-per-abi
+        run: |
+          for attempt in 1 2 3; do
+            echo "Build Android: tentativo $attempt"
+            if flutter build apk --release --split-per-abi; then
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
 
       - name: APK e checksum
         env:

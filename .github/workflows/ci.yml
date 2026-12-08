@@ -115,5 +115,15 @@ jobs:
       - run: flutter test
         working-directory: app-android
       - name: Build debug (verifica Gradle e manifest)
-        run: flutter build apk --debug
         working-directory: app-android
+        run: |
+          # Il download dell'NDK sui runner GitHub a volte fallisce con un
+          # zip corrotto: è transient, non un errore del progetto.
+          for attempt in 1 2 3; do
+            echo "Build Android: tentativo $attempt"
+            if flutter build apk --debug; then
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
