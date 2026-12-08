@@ -1140,7 +1140,7 @@ body.site-v2 .auth-card .btn {
 }
 body.site-v2 .auth-card .btn:hover { background: var(--s-sage); border-color: var(--s-sage); }
 body.site-v2 .auth-card .alert { border-radius: 2px; }
-body.site-v2 .auth-card .field-error { color: #a0432f; }
+body.site-v2 .auth-card .field-error { color: var(--s-cream); }
 body.site-v2 .auth-card .muted.small a { color: var(--s-cream); border-bottom: 1px solid var(--s-sage); text-decoration: none; }
 
 /* ------------------------------------------------------------ adattamenti */

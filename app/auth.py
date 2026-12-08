@@ -20,10 +20,26 @@ from sqlalchemy.orm import Session
 
 from .models import User
 
-# SECRET_KEY da env var in produzione (Render/Neon). Se manca, ne genera una
-# random SOLO per sviluppo — in produzione va SEMPRE impostata, altrimenti
-# le sessioni si invalidano a ogni riavvio.
-SECRET_KEY = os.getenv("SECRET_KEY") or _secrets.token_hex(32)
+# SECRET_KEY da env var in produzione (Render/Vercel/Neon). Se manca, ne
+# genera una random SOLO per sviluppo: in produzione una chiave casuale
+# invaliderebbe tutte le sessioni a ogni riavvio (e renderebbe inutili i
+# token di recupero emessi prima). Qui il fail-fast è esplicito, non un
+# warning nei log.
+def _is_production() -> bool:
+    flags = ("VERCEL", "RENDER", "BLANCE_PRODUCTION")
+    if any(os.getenv(name, "").strip().lower() not in ("", "0", "false", "no")
+           for name in flags):
+        return True
+    return os.getenv("NODE_ENV", "").strip().lower() == "production"
+
+
+_RAW_SECRET = os.getenv("SECRET_KEY", "").strip()
+if not _RAW_SECRET and _is_production():
+    raise RuntimeError(
+        "SECRET_KEY obbligatoria in produzione: imposta la variabile d'ambiente "
+        "con un valore casuale lungo (almeno 32 byte) prima di avviare l'app."
+    )
+SECRET_KEY = _RAW_SECRET or _secrets.token_hex(32)
 _SESSION_SALT = "b-lance-session"
 # Le sessioni scadono: un token rubato non vale per sempre.
 SESSION_MAX_AGE = int(os.getenv("SESSION_MAX_AGE_DAYS", "30")) * 24 * 60 * 60

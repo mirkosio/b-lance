@@ -305,7 +305,8 @@ body.site-v2 .topbar.publicnav .btn.sm.ghost:hover {
   background: rgba(243, 238, 225, 0.1);
   border-color: rgba(243, 238, 225, 0.75);
 }
-.s-btn-light { background: var(--s-sage); border-color: var(--s-sage); color: #fff; }
+/* Inchiostro su salvia: 4,7:1 (il bianco era 3,8:1, sotto AA). */
+.s-btn-light { background: var(--s-sage); border-color: var(--s-sage); color: #111a15; }
 .s-btn-light:hover { background: #6d9d7c; border-color: #6d9d7c; }
 .s-btn-outline {
   background: transparent;

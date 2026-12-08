@@ -844,6 +844,16 @@ def api_group_detail(
             "created_by": e.created_by,
             "payer_name": names.get(e.paid_by, "?"),
             "created_at": e.created_at.isoformat() if e.created_at else None,
+            # Il client ha bisogno della stessa base usata da PATCH per il
+            # conflitto ottimistico: senza questi campi la seconda modifica
+            # di una spesa riceveva 409 anche quando nessuno aveva toccato
+            # nulla nel frattempo.
+            "updated_at": e.updated_at.isoformat() if e.updated_at else None,
+            "base": (
+                (e.updated_at or e.created_at).isoformat()
+                if (e.updated_at or e.created_at)
+                else None
+            ),
             "voided_at": e.voided_at.isoformat() if e.voided_at else None,
             "shares": [
                 {"user_id": s.user_id, "amount_minor": s.amount_minor} for s in e.shares

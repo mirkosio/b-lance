@@ -19,7 +19,7 @@ class FakeResponse {
   clone() { return new FakeResponse(this.body, { status: this.status, headers: this.headers }); }
 }
 
-function load(offline, cachedLanding = false) {
+function load(offline, cachedLanding = false, headers = {}) {
   const handlers = {};
   const cache = { puts: [], put(req, res) { this.puts.push({ req, res }); } };
   const context = {
@@ -29,7 +29,7 @@ function load(offline, cachedLanding = false) {
     Response: FakeResponse,
     fetch: (req) => offline
       ? Promise.reject(new Error('offline'))
-      : Promise.resolve(new FakeResponse('ok')),
+      : Promise.resolve(new FakeResponse('ok', { headers })),
     caches: {
       open: () => Promise.resolve(cache),
       keys: () => Promise.resolve(['blance-v9-pages']),
@@ -71,12 +71,19 @@ test('le pagine pubbliche possono finire in cache', async () => {
 });
 
 test('account, gruppi, API, link condivisi e login non finiscono in cache', async () => {
-  for (const path of ['/account', '/groups/1', '/api/groups/1', '/s/abc', '/join/ABC', '/login']) {
+  for (const path of ['/account', '/groups/1', '/api/groups/1', '/s/abc', '/join/ABC', '/login', '/amici']) {
     const ctx = load(false);
     const res = await dispatch(ctx, path);
     assert.equal(res.ok, true, path);
     assert.equal(ctx.cache.puts.length, 0, path + ' non deve essere cachato');
   }
+});
+
+test('una risposta no-store non finisce in cache nemmeno su un path pubblico', async () => {
+  const ctx = load(false, false, { 'Cache-Control': 'private, no-store' });
+  const res = await dispatch(ctx, '/una-pagina-qualsiasi');
+  assert.equal(res.ok, true);
+  assert.equal(ctx.cache.puts.length, 0);
 });
 
 test('offline i dati privati rispondono 503, non la landing in cache', async () => {
@@ -95,7 +102,7 @@ test('offline le API rispondono JSON, non HTML', async () => {
 });
 
 test('la versione della cache cambia: quelle vecchie vengono eliminate', async () => {
-  assert.match(SRC, /VERSION = "blance-v10"/);
+  assert.match(SRC, /VERSION = "blance-v11"/);
   assert.match(SRC, /!k\.startsWith\(VERSION\)/);
 });
 
