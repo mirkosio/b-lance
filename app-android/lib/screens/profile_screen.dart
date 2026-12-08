@@ -788,11 +788,21 @@ class _WalletSheetState extends State<_WalletSheet> {
 
   Future<void> _save() async {
     setState(() => _busy = true);
-    for (final p in _providers) {
-      await widget.api.setWallet(p.$1, _controllers[p.$1]!.text.trim());
+    try {
+      for (final p in _providers) {
+        await widget.api.setWallet(p.$1, _controllers[p.$1]!.text.trim());
+      }
+      if (!mounted) return;
+      Navigator.of(context).pop(true);
+    } catch (e) {
+      // Prima un errore di rete lasciava il foglio bloccato su "busy" senza
+      // messaggio: ora si sblocca e dice cosa è successo.
+      if (!mounted) return;
+      setState(() => _busy = false);
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(describeError(e))));
     }
-    if (!mounted) return;
-    Navigator.of(context).pop(true);
   }
 
   @override

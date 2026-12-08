@@ -71,7 +71,9 @@ class BlanceApp extends StatelessWidget {
         darkTheme: darkTheme(),
         themeMode: mode,
         locale: const Locale('it'),
-        supportedLocales: const [Locale('it'), Locale('en')],
+        // L'interfaccia è solo italiana: dichiarare anche 'en' prometteva
+        // una traduzione che non esiste.
+        supportedLocales: const [Locale('it')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         // Rispetta il testo grande di sistema, ma entro un limite che evita
         // di spezzare i layout a colonna (fino al 200% richiesto da WCAG).

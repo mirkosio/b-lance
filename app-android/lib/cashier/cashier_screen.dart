@@ -388,7 +388,6 @@ class CashierGroupScreen extends StatefulWidget {
 
 class _CashierGroupScreenState extends State<CashierGroupScreen> {
   late CashierGroup _group;
-  final bool _offline = true; // modalità cassiere è sempre locale
 
   @override
   void initState() {
@@ -1731,26 +1730,24 @@ class _CashierGroupScreenState extends State<CashierGroupScreen> {
             Container(
               width: double.infinity,
               padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
-              color: _offline ? sage.withValues(alpha: 0.12) : null,
+              color: sage.withValues(alpha: 0.12),
               child: Row(
                 children: [
                   Container(
                     width: 10,
                     height: 10,
                     decoration: BoxDecoration(
-                      color: _offline ? negOn(context) : posOn(context),
+                      color: negOn(context),
                       shape: BoxShape.circle,
                     ),
                   ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      _offline
-                          ? 'Salvato solo su questo telefono'
-                          : 'Online — sincronizzato',
+                      'Salvato solo su questo telefono',
                       style: TextStyle(
                         fontSize: 12.5,
-                        color: _offline ? negOn(context) : posOn(context),
+                        color: negOn(context),
                         fontWeight: FontWeight.w600,
                       ),
                     ),
