@@ -1660,6 +1660,36 @@ def api_void_expense(
     return {"ok": True}
 
 
+@router.post("/groups/{group_id}/expenses/{expense_id}/restore")
+def api_restore_expense(
+    group_id: int,
+    expense_id: int,
+    user: User = Depends(require_api_user),
+    db: Session = Depends(get_db),
+):
+    """Ripristina una spesa annullata per errore (come l'undo del sito)."""
+    group = _group_for_user(db, group_id, user)
+    expense = db.get(Expense, expense_id)
+    if expense is None or expense.group_id != group.id:
+        raise HTTPException(status_code=404, detail="Spesa non trovata")
+    member = _member_row(db, group_id, user)
+    if expense.created_by != user.id and not can(
+        member.role, member.perms, "expense_manage"
+    ):
+        raise HTTPException(
+            status_code=403,
+            detail="Puoi ripristinare solo le spese che hai inserito tu",
+        )
+    if expense.voided_at is None:
+        raise HTTPException(
+            status_code=409,
+            detail="Questa spesa non è annullata: nessun ripristino necessario.",
+        )
+    expense.voided_at = None
+    db.commit()
+    return {"ok": True}
+
+
 # ---------------------------------------------------------------- pagamenti
 @router.post("/groups/{group_id}/payments")
 def api_add_payment(
@@ -1766,5 +1796,34 @@ def api_delete_payment(
             ),
         )
     payment.voided_at = utcnow()
+    db.commit()
+    return {"ok": True}
+
+
+@router.post("/groups/{group_id}/payments/{payment_id}/restore")
+def api_restore_payment(
+    group_id: int,
+    payment_id: int,
+    user: User = Depends(require_api_user),
+    db: Session = Depends(get_db),
+):
+    """Ripristina un pagamento annullato per errore (come l'undo del sito)."""
+    group = _group_for_user(db, group_id, user)
+    payment = db.get(Payment, payment_id)
+    if payment is None or payment.group_id != group.id:
+        raise HTTPException(status_code=404, detail="Pagamento non trovato")
+    member = _member_row(db, group_id, user)
+    involved = payment.from_user == user.id or payment.to_user == user.id
+    if not involved and not can(member.role, member.perms, "payment_manage"):
+        raise HTTPException(
+            status_code=403,
+            detail="Puoi ripristinare solo i pagamenti in cui sei coinvolto",
+        )
+    if payment.voided_at is None:
+        raise HTTPException(
+            status_code=409,
+            detail="Questo pagamento non è annullato: nessun ripristino necessario.",
+        )
+    payment.voided_at = None
     db.commit()
     return {"ok": True}

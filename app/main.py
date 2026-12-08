@@ -290,14 +290,31 @@ async def security_headers(request: Request, call_next):
     return response
 
 
+# Request id accettato dal client solo se innocuo (niente header injection).
+_REQUEST_ID_RE = _re_import.compile(r"[A-Za-z0-9_-]{1,64}")
+
+
 @app.middleware("http")
 async def access_log(request: Request, call_next):
-    """Log una riga su Vercel: metodo, path, status, user-agent.
+    """Log una riga su Vercel: request id, metodo, path, status, user-agent.
+
     L'UA 'Dart/...' e' l'impronta dell'app Android: cosi' si vede subito
-    se un telefono arriva davvero al server."""
+    se un telefono arriva davvero al server. Il request id torna anche
+    all'utente, per correlare una segnalazione con i log.
+    """
+    raw_id = request.headers.get("x-request-id", "")
+    request_id = (
+        raw_id
+        if _REQUEST_ID_RE.fullmatch(raw_id)
+        else secrets.token_hex(8)
+    )
     response = await call_next(request)
+    response.headers["X-Request-ID"] = request_id
     ua = request.headers.get("user-agent", "-")
-    print(f"[req] {request.method} {request.url.path} -> {response.status_code} ua={ua}")
+    print(
+        f"[req] {request_id} {request.method} {request.url.path} "
+        f"-> {response.status_code} ua={ua}"
+    )
     return response
 
 # Pagina di errore "umana": niente "Internal Server Error" a freddo.
