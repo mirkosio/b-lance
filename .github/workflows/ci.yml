@@ -31,7 +31,7 @@ jobs:
       - name: Type check (moduli type-clean)
         run: python -m mypy
       - name: Test con copertura
-        run: python -m pytest tests/ -q --cov --cov-report=term-missing --cov-fail-under=86
+        run: python -m pytest tests/ -q -n auto --cov --cov-report=term-missing --cov-fail-under=86
       - name: Test indipendenti dall'ordine
         run: python -m pytest tests/test_share.py tests/test_friends.py tests/test_qr.py -q
 

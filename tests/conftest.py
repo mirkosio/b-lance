@@ -20,7 +20,10 @@ _EXPLICIT_TEST_DB = os.getenv("BLANCE_TEST_DATABASE_URL", "").strip()
 if _EXPLICIT_TEST_DB:
     os.environ["DATABASE_URL"] = _EXPLICIT_TEST_DB
 else:
-    _TEST_DB_DIR = tempfile.mkdtemp(prefix="blance-tests-")
+    # Con pytest-xdist ogni worker ha il suo database: altrimenti i drop_all
+    # dei test paralleli si cancellerebbero a vicenda.
+    _WORKER = os.getenv("PYTEST_XDIST_WORKER", "master")
+    _TEST_DB_DIR = tempfile.mkdtemp(prefix=f"blance-tests-{_WORKER}-")
     _TEST_DB = os.path.join(_TEST_DB_DIR, "test.db")
     os.environ["DATABASE_URL"] = "sqlite:///" + _TEST_DB
     atexit.register(shutil.rmtree, _TEST_DB_DIR, True)

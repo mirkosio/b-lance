@@ -123,7 +123,7 @@ dell'account restano online.
 ## Test
 
 ```bash
-.venv/bin/python -m pytest tests/ -q
+.venv/bin/python -m pytest tests/ -q -n auto
 node --test tests/js/*.test.mjs
 cd app-android && flutter test
 ```
