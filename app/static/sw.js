@@ -11,14 +11,14 @@
  * - POST e mutate: mai toccate (niente cache di form).
  */
 
-const VERSION = "blance-v10";
+const VERSION = "blance-v11";
 const PAGE_CACHE = `${VERSION}-pages`;
 
 /* Pagine e dati privati: niente cache sul dispositivo.
  * Su un telefono condiviso, un HTML di /account o un JSON di /api/ rimasti
  * in cache resterebbero leggibili anche dopo il logout. Queste rotte
  * passano sempre dalla rete; offline ricevono una risposta esplicita. */
-const PRIVATE_PATHS = ["/api/", "/account", "/groups/", "/s/", "/join/", "/login", "/register"];
+const PRIVATE_PATHS = ["/api/", "/account", "/groups/", "/s/", "/join/", "/login", "/register", "/amici"];
 
 self.addEventListener("install", (event) => {
   // Salta subito la vecchia versione: niente due SW in convivenza.
@@ -77,10 +77,21 @@ function offlineResponse(req) {
   );
 }
 
+function isNoStore(res) {
+  var headers = (res && res.headers) || {};
+  var value = typeof headers.get === "function"
+    ? headers.get("Cache-Control")
+    : (headers["Cache-Control"] || headers["cache-control"] || "");
+  return /(?:^|,)\s*no-store\b/i.test(String(value || ""));
+}
+
 async function networkFirst(req) {
   try {
     const res = await fetch(req);
-    if (res && res.ok) {
+    // Il server dichiara no-store per account, gruppi, inviti e pagine
+    // autenticate: anche se il path non fosse in PRIVATE_PATHS, una risposta
+    // privata non deve mai finire sul dispositivo.
+    if (res && res.ok && !isNoStore(res)) {
       const cache = await caches.open(PAGE_CACHE);
       cache.put(req, res.clone());
     }

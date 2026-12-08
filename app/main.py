@@ -147,6 +147,20 @@ app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
 
 SESSION_COOKIE = "bl_session"
+
+
+def _is_https(request: Request) -> bool:
+    """Schema effettivo dietro il proxy (Vercel/Render terminano il TLS).
+
+    `request.url.scheme` da solo può essere http anche quando il client ha
+    parlato HTTPS con il reverse proxy: il cookie deve comunque avere Secure.
+    """
+    forwarded = request.headers.get("x-forwarded-proto", "")
+    if forwarded:
+        return forwarded.split(",")[0].strip().lower() == "https"
+    return request.url.scheme == "https"
+
+
 # Una sola fonte per la versione mostrata nelle pagine informative del sito.
 # Il test test_versione_coerente la confronta con ui.dart e con il README.
 APP_VERSION = "1.9.5"
@@ -243,6 +257,38 @@ async def vercel_function_prefix(request: Request, call_next):
     elif path.startswith("/api/index/"):
         request.scope["path"] = path[len("/api/index"):]
     return await call_next(request)
+
+
+# CSP: oggi i template usano ancora script e stili inline, quindi
+# 'unsafe-inline' è temporaneo. Il resto chiude i vettori classici (object,
+# base, frame, form verso altri domini) e limita font/immagini al dominio e
+# ai provider già usati dal progetto.
+_CONTENT_SECURITY_POLICY = (
+    "default-src 'self'; "
+    "base-uri 'self'; "
+    "object-src 'none'; "
+    "frame-ancestors 'none'; "
+    "form-action 'self'; "
+    "script-src 'self' 'unsafe-inline'; "
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+    "font-src 'self' https://fonts.gstatic.com data:; "
+    "img-src 'self' data: blob:; "
+    "connect-src 'self'; "
+    "worker-src 'self' blob:"
+)
+
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    """Header di sicurezza anche quando non siamo dietro Vercel."""
+    response = await call_next(request)
+    if "Content-Security-Policy" not in response.headers:
+        response.headers["Content-Security-Policy"] = _CONTENT_SECURITY_POLICY
+    if "Strict-Transport-Security" not in response.headers and _is_https(request):
+        response.headers["Strict-Transport-Security"] = (
+            "max-age=31536000; includeSubDomains"
+        )
+    return response
 
 
 @app.middleware("http")
@@ -713,7 +759,7 @@ def register(
         create_session_token(user.id, user.session_version),
         httponly=True,
         samesite="lax",
-        secure=request.url.scheme == "https",
+        secure=_is_https(request),
     )
     return resp
 
@@ -779,7 +825,7 @@ def login(
         create_session_token(user.id, user.session_version),
         httponly=True,
         samesite="lax",
-        secure=request.url.scheme == "https",
+        secure=_is_https(request),
     )
     return resp
 
@@ -2275,7 +2321,7 @@ def account_password(
         create_session_token(user.id, user.session_version),
         httponly=True,
         samesite="lax",
-        secure=request.url.scheme == "https",
+        secure=_is_https(request),
     )
     return resp
 
@@ -3404,6 +3450,7 @@ def add_payment(
             amount_minor=amount_minor,
             currency=group.base_currency,
             note=note.strip() or None,
+            created_by=user.id,
         )
         db.add(payment)
         db.commit()
@@ -3539,14 +3586,14 @@ def public_share_page(token: str, request: Request, db: Session = Depends(get_db
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,400..600,0..100,0..1&family=Inter:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="/static/app.css?v=34">
-  <link rel="stylesheet" href="/static/motion.css?v=4">
+  <link rel="stylesheet" href="/static/app.css?v=60">
+  <link rel="stylesheet" href="/static/motion.css?v=5">
 </head>
 <body class="guest">
 <a class="skip-link" href="#main">Salta al contenuto</a>
 <header class="topbar publicnav">
   <a href="/" class="brand" aria-label="b-lance">
-    <img class="brand-badge" src="/static/logo-mark.svg?v=5" alt="">
+    <img class="brand-badge" src="/static/logo-mark.svg?v=6" alt="">
   </a>
   <span class="right">
     <a class="btn sm ghost" href="/login">Accedi</a>
