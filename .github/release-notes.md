@@ -5,9 +5,9 @@ disinstallazione necessaria.
 
 ### App
 
-- I chip dei saldi (verde per chi deve ricevere, terracotta per chi deve
-  pagare) ora leggono i colori del tema: in modalità scura non restano più
-  su sfondi chiari con testo illeggibile.
+- I chip dei saldi leggono i colori del tema: in modalità scura non restano
+  più su sfondi chiari con testo illeggibile. Il segno resta esplicito,
+  senza affidare il significato al solo colore.
 - Il testo di sistema può arrivare al 200%: i layout a colonna reggono
   anche con l'ingrandimento massimo di Android.
 - Le icone rapide "Nuovo gruppo" e "Nuova spesa" della home del telefono
@@ -36,14 +36,16 @@ disinstallazione necessaria.
   FAQ un accordion a colonne.
 - Movimento costruito con GSAP (timeline d'ingresso, parallasse, pin,
   inclinazione dello scontrino) e Lenis (scroll fluido e ancore). I componenti
-  React Bits usati sono Aurora, Particles, Magnet, SpotlightCard e ClickSpark,
-  montati come isole sopra il markup server-rendered.
+  React Bits attivi sono Aurora, Magnet e ClickSpark (solo in home, solo su
+  click del mouse); SpotlightCard è disattivato e Particles è stato rimosso.
 - Con `prefers-reduced-motion` e senza JavaScript la pagina resta completa,
   leggibile e senza contenuti nascosti. Target touch da 44 px e nessuna
   emoji.
 
 ### Verifiche
 
-- Suite Python, test JavaScript del sito, `flutter analyze` e `flutter test`
-  eseguiti dal workflow di rilascio prima della firma.
-- APK release firmato, con checksum SHA-256 accanto al file.
+- Lint, type check, suite Python (anche su Postgres), test JavaScript, build
+  del frontend, `flutter analyze`, `flutter test` e build Android eseguiti
+  dal workflow di rilascio prima della firma.
+- APK firmati separati per ABI (arm64-v8a, armeabi-v7a, x86_64), più piccoli
+  dell'APK universale, con checksum SHA-256 accanto a ogni file.

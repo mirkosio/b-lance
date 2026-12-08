@@ -13,7 +13,7 @@ mai buttato via, mai assegnato sempre alla stessa persona.
 
 from __future__ import annotations
 
-from decimal import Decimal, ROUND_HALF_UP
+from decimal import Decimal
 from enum import Enum
 
 from .money import MoneyError, _check_minor, split_evenly

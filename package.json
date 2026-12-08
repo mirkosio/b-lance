@@ -11,7 +11,7 @@
     "dev": "node scripts/server.js dev",
     "test": ".venv/bin/python -m pytest tests/ -q",
     "deploy": "git push origin main && node scripts/deploy.js",
-    "setup": "python3 -m venv .venv && .venv/bin/pip install -r requirements.txt"
+    "setup": "python3 -m venv .venv && .venv/bin/python -m pip install -r requirements-dev.txt"
   },
   "license": "MIT"
 }

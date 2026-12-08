@@ -67,7 +67,7 @@ sono nella pagina [Privacy](https://b-lance.vercel.app/privacy).
 | App | Flutter nativo Android, senza TWA o WebView |
 | Backend | FastAPI, SQLAlchemy 2 |
 | Database | SQLite in locale, PostgreSQL/Neon in produzione |
-| Sito e deploy | Jinja2, CSS/JS senza build step, Vercel |
+| Sito e deploy | Jinja2, CSS/JS con build Vite per la parte editoriale, Vercel |
 | Accesso | Cookie di sessione firmati e bcrypt; token Bearer per l'app |
 | Test | pytest, hypothesis, flutter_test |
 
@@ -89,7 +89,7 @@ tests/                suite backend
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
+pip install -r requirements-dev.txt
 uvicorn app.main:app --reload
 ```
 
@@ -128,9 +128,11 @@ node --test tests/js/*.test.mjs
 cd app-android && flutter test
 ```
 
-La suite backend usa SQLite e disattiva la rete BCE, così i risultati sono
-ripetibili. Copre flussi, multi-valuta, split, annullamenti, permessi, account,
-username, categorie, ricorrenze, export, App Links, pagine informative e demo.
+La suite backend usa un SQLite temporaneo (mai il database di sviluppo) e
+disattiva la rete BCE, così i risultati sono ripetibili. Copre flussi,
+multi-valuta, split, annullamenti, permessi, account, username, categorie,
+ricorrenze, export, App Links, pagine informative e demo. In CI la stessa
+suite gira anche su un Postgres effimero.
 
 ## Licenza
 

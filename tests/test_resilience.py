@@ -19,7 +19,7 @@ from app import main as app_main
 from app.auth import hash_password
 from app.database import Base, SessionLocal, engine
 from app.main import app
-from app.models import Group, GroupMember, User
+from app.models import GroupMember, User
 
 
 @pytest.fixture()

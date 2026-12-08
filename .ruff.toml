@@ -1,0 +1,7 @@
+# Gate incrementale: sintassi, errori Pyflakes e import morti.
+# Regole più opinionated verranno attivate quando il debito sarà ripulito.
+line-length = 100
+exclude = ["app/static/build", ".venv", "node_modules"]
+
+[lint]
+select = ["E4", "E7", "E9", "F"]

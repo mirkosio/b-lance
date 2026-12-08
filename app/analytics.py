@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
-from datetime import date, timedelta
+from datetime import timedelta
 
 from fastapi import HTTPException, Request
 from sqlalchemy import func, select

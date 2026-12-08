@@ -19,7 +19,7 @@ import json
 import re
 import secrets
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from decimal import Decimal, InvalidOperation
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
@@ -38,7 +38,6 @@ from .auth import (
 from .friends import (
     find_user,
     friend_code,
-    friend_ids,
     friendship_between,
 )
 from .email_flow import (
@@ -50,11 +49,11 @@ from .email_flow import (
     verification_required,
 )
 from .core.categories import clean_category
-from .core.wallets import WALLET_PROVIDERS, clean_wallet
+from .core.wallets import clean_wallet
 from .core.currencies import CURRENCIES, get_currency, is_valid_currency, sorted_currencies
 from .core.exchange import convert, current_rates, get_rate, rate_date, rate_source
 from .core.money import MoneyError, format_amount, parse_user_amount
-from .core.recurring import FREQUENCIES, materialize_due, next_occurrence
+from .core.recurring import FREQUENCIES, materialize_due
 from .core.share import share_expires_at, share_is_expired
 from .core.splitting import SplitMethod, compute_shares
 from .database import get_db
@@ -63,13 +62,11 @@ from .models import (
     Expense,
     Group,
     GroupMember,
-    LoginAttempt,
     Payment,
     RecurringExpense,
     Share,
     User,
     Friendship,
-    FriendCode,
     UserAvatar,
     UserWallet,
     utcnow,

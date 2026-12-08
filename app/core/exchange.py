@@ -250,7 +250,7 @@ def convert(
     500 THB (exp 2) -> EUR (exp 2) oppure -> JPY (exp 0).
     """
     from .currencies import get_currency
-    from .money import MoneyError, to_major, to_minor
+    from .money import to_major, to_minor
 
     src = get_currency(from_currency)
     dst = get_currency(to_currency)
