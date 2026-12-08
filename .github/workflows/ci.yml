@@ -70,7 +70,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: '22'
       - run: node --test tests/js/*.test.mjs
@@ -81,7 +81,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: '22'
           cache: npm
@@ -99,7 +99,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
@@ -115,5 +115,15 @@ jobs:
       - run: flutter test
         working-directory: app-android
       - name: Build debug (verifica Gradle e manifest)
-        run: flutter build apk --debug
         working-directory: app-android
+        run: |
+          # Il download dell'NDK sui runner GitHub a volte fallisce con un
+          # zip corrotto: è transient, non un errore del progetto.
+          for attempt in 1 2 3; do
+            echo "Build Android: tentativo $attempt"
+            if flutter build apk --debug; then
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1

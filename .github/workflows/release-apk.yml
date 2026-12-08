@@ -35,11 +35,11 @@ jobs:
       - run: python -m ruff check app tests
       - run: python -m mypy
       - run: python -m pytest tests/ -q
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: '22'
       - run: node --test tests/js/*.test.mjs
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: '22'
           cache: npm
@@ -50,7 +50,7 @@ jobs:
         working-directory: frontend
       - run: git diff --exit-code -- app/static/build
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
@@ -104,7 +104,15 @@ jobs:
 
       - name: Build APK per ABI
         working-directory: app-android
-        run: flutter build apk --release --split-per-abi
+        run: |
+          for attempt in 1 2 3; do
+            echo "Build Android: tentativo $attempt"
+            if flutter build apk --release --split-per-abi; then
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
 
       - name: APK e checksum
         env:
