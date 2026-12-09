@@ -171,7 +171,9 @@
     <div class="side-label">Account</div>
     <a class="side-link {% if p == '/privacy' %}active{% endif %}" href="/privacy" {% if p == '/privacy' %}aria-current="page"{% endif %}>Privacy</a>
     <a class="side-link {% if p == '/come-manteniamo' %}active{% endif %}" href="/come-manteniamo" {% if p == '/come-manteniamo' %}aria-current="page"{% endif %}>Come si mantiene</a>
+    {% if 'site-v2' not in self.body_class() %}
     <button class="side-link" type="button" data-theme-toggle>Tema chiaro / scuro</button>
+    {% endif %}
     <form method="post" action="/logout" class="side-form">
       <button class="side-link" type="submit">Esci</button>
     </form>
@@ -201,9 +203,11 @@
     <img class="brand-badge" src="/static/logo-mark.svg?v=6" alt="">
   </a>
   <span class="right">
+    {% if 'site-v2' not in self.body_class() %}
     <button class="icon-btn" type="button" data-theme-toggle aria-label="Cambia tema">
       <svg width="19" height="19" aria-hidden="true"><use href="#i-moon"></use></svg>
     </button>
+    {% endif %}
     <a class="avatar-link" href="/account" aria-label="Profilo di {{ user.name }}">
       {{ avatar_html(request, user, 40) | safe }}
     </a>
@@ -233,9 +237,11 @@
     <a href="/privacy" {% if p == '/privacy' %}class="active" aria-current="page"{% endif %}>Privacy</a>
   </nav>
   <span class="right">
+    {% if 'site-v2' not in self.body_class() %}
     <button class="icon-btn" type="button" data-theme-toggle aria-label="Cambia tema">
       <svg width="19" height="19" aria-hidden="true"><use href="#i-moon"></use></svg>
     </button>
+    {% endif %}
     <a data-analytics="login_start" class="btn sm ghost" href="/login">Accedi</a>
     <a data-analytics="register_start" class="btn sm" href="/register">Registrati</a>
   </span>
@@ -317,6 +323,13 @@
     if (m) m.content = (t === 'dark') ? '#191f1b' : '#fbfaf6';
   }
   setTheme(root.dataset.theme === 'dark' ? 'dark' : 'light');
+
+  // La parte pubblica è sempre scura, qualunque tema sia salvato: la barra
+  // del browser deve seguire la pagina, non la preferenza.
+  if (document.body && document.body.classList.contains('site-v2')) {
+    var themeMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeMeta) themeMeta.content = '#111a15';
+  }
 
   document.addEventListener('click', function (e) {
     var btn = e.target.closest('[data-theme-toggle]');
