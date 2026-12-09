@@ -17,7 +17,7 @@ l'app: se una scelta di design contraddice questo file, è il file che ha ragion
 ## Marchio
 
 - **Wordmark**: `b-lance`, minuscolo e compatto. Il nome resta testo: `b` in
-  inchiostro, trattino oro, `lance` salvia. Mai "B-Lance" o "Blance"
+  inchiostro, trattino salvia, `lance` salvia. Mai "B-Lance" o "Blance"
   nell'interfaccia. Nell'app e nel sito il wordmark non accompagna il simbolo:
   vive nel README, nei lockup e nei materiali estesi.
 - **Simbolo**: una sola lettera b/l. L'asta verticale e il piede chiari sono la
@@ -33,34 +33,51 @@ l'app: se una scelta di design contraddice questo file, è il file che ha ragion
 
 ## Colori
 
+Il progetto ha due superfici con la stessa marca ma pesi diversi: l'area
+applicativa (chiara, con tema scuro) e le pagine pubbliche editoriali (sempre
+scure). I valori sotto sono quelli implementati in `app.css` e nei CSS
+editoriali.
+
+**Area applicativa** (tema chiaro / scuro):
+
 | Token | Chiaro | Scuro | Uso |
 |---|---|---|---|
-| `sage` | `#5F8D6E` | `#5F8D6E` | accento, CTA primaria |
-| `paper` | `#F5F4EF` | `#141816` | sfondo schermata |
-| `card` | `#FFFFFF` | `#191F1B` | superfici |
-| `ink` | `#242B27` | `#EFF3EE` | testo primario |
-| `pos` | `#3B7A52` | `#3B7A52` | "ti devono", entrate |
-| `neg` | `#A0432F` | `#A0432F` | "devi", azioni distruttive |
-| `border` | `#E5E2D8` | `#2A322D` | bordi 1 px |
-| `muted` | ink 60% | ink 60% | testi secondari |
+| `sage` | `#4D7A5C` | `#9DC3AA` | accento, CTA primaria |
+| `paper` | `#DDE2D8` | `#111A15` | sfondo schermata |
+| `card` | `#E6EAE0` | `#19261E` | superfici |
+| `ink` | `#1B2A22` | `#E8ECE2` | testo primario |
+| `pos` | `#2F6B45` | `#6FBF90` | "ti devono", entrate |
+| `neg` | `#334B3A` | `#A9B9AD` | "devi" |
+| `danger` | `#2F4A39` | `#9FB0A4` | azioni distruttive, errori |
+| `border` | `#C2CCC0` | `#2A3B30` | bordi 1 px |
+| `muted` | `#55655A` | `#93A79A` | testi secondari |
 
-Niente gradienti viola o rosa. I gradienti salvia sono ammessi solo su hero e
-splash, dosati. Testo su superficie sempre ≥ 4.5:1.
+**Pagine pubbliche editoriali** (sempre scure): inchiostro `#111A15`,
+superficie `#17231C`, crema `#E9EDE3`, salvia `#5F8D6E`, salvia chiara
+`#9DC3AA`. Testo su fondo scuro in crema, non bianco puro.
+
+Niente ambra, oro o terracotta: la palette è salvia, inchiostro e carta. Il
+verde scuro è l'unico gradiente ammesso (`155deg`, `#111A15 → #17231C →
+#111A15`), con variante `205deg` per alternare le testate. Testo su superficie
+sempre ≥ 4.5:1; i token `pos`/`neg`/`danger` sono stati corretti proprio per
+questo.
 
 ## Tipografia
 
 - **Display**: Fraunces, con le assi `SOFT` 30 e `WONK` 1. Solo wordmark, numeri
   in evidenza e titoli di stato vuoto. È un serif da carta stampata, non un
   Times: gli spigoli irregolari sono voluti.
-- **Interfaccia**: Inter per tutto il resto, inclusa nel bundle (`assets/fonts`),
-  mai scaricata a runtime.
-- **Scala**: 11 / 12.5 / 13.5 / 15 / 18 / 24 / 32 / 40. Pesi 400, 600, 700, 800.
+- **Interfaccia**: Inter per tutto il resto. In app è inclusa nel bundle
+  (`assets/fonts`); sul sito è self-hosted in `app/static/fonts` con subset
+  latin, mai scaricata da terze parti.
+- **Scala**: 12 / 13.5 / 15 / 18 / 24 / 32 / 40. Pesi 400, 600, 700, 800.
 - **Importi**: cifre tabulari sempre, segno esplicito `+` / `−`.
 
 ## Spazio e forma
 
 - Base 4 pt. Gap tra card e sezioni: 16 px uniformi. Dentro le card: 16–18 px.
-- Raggi: card 16, bottoni 13, input 12, chip e badge 999.
+- Raggi: superficie minima 3 (editoriale), card app 10, bottoni 6–13 a seconda
+  della superficie, input 8–12, chip e badge 999.
 - Altezze: pulsanti 52, touch target minimo 44×44.
 - Card affiancate: stessa altezza.
 
