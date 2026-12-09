@@ -3603,7 +3603,7 @@ def public_share_page(token: str, request: Request, db: Session = Depends(get_db
   <meta property="og:image:alt" content="b-lance">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="/static/fonts.css?v=1">
-  <link rel="stylesheet" href="/static/app.css?v=61">
+  <link rel="stylesheet" href="/static/app.css?v=62">
   <link rel="stylesheet" href="/static/motion.css?v=6">
 </head>
 <body class="guest">
