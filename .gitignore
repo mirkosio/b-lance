@@ -38,3 +38,7 @@ node_modules/
 AUDIT.md
 OPERAZIONE.md
 PROPOSTA.md
+
+# E2E Playwright
+e2e/test-results/
+e2e/playwright-report/
