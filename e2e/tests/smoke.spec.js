@@ -1,14 +1,16 @@
 import { test, expect } from '@playwright/test';
 
 // Errori JavaScript di una pagina: un E2E deve fallire anche se il markup
-// c'è ma lo script si rompe.
+// c'è ma lo script si rompe. Le eccezioni non gestite sono separate dai
+// messaggi di console, che possono includere avvisi del browser.
 function collectErrors(page) {
-  const errors = [];
+  const consoleErrors = [];
+  const pageErrors = [];
   page.on('console', (message) => {
-    if (message.type() === 'error') errors.push(message.text());
+    if (message.type() === 'error') consoleErrors.push(message.text());
   });
-  page.on('pageerror', (error) => errors.push(String(error)));
-  return errors;
+  page.on('pageerror', (error) => pageErrors.push(String(error)));
+  return { consoleErrors, pageErrors };
 }
 
 test('home pubblica: titolo, skip link e nessun errore JS', async ({ page }) => {
@@ -17,7 +19,8 @@ test('home pubblica: titolo, skip link e nessun errore JS', async ({ page }) => 
   expect(response.status()).toBe(200);
   await expect(page.locator('h1').first()).toBeVisible();
   await expect(page.locator('a.skip-link')).toHaveCount(1);
-  expect(errors).toEqual([]);
+  expect(errors.consoleErrors).toEqual([]);
+  expect(errors.pageErrors).toEqual([]);
 });
 
 test('le pagine pubbliche principali rispondono', async ({ page }) => {
@@ -61,6 +64,10 @@ test('registrazione, gruppo e spesa: il flusso arriva in pagina', async ({ page 
   await page.locator('button.btn.block[type=submit]').click();
   await page.waitForURL((url) => !url.pathname.startsWith('/register'));
 
+  // L'id utente non è stabile tra un run e l'altro: si chiede al server.
+  const me = await (await page.request.get('/api/me')).json();
+  const userId = me.user.id;
+
   await page.goto('/groups/new');
   await page.fill('#group-name', 'Viaggio E2E');
   await page.locator('button.btn.block[type=submit]').click();
@@ -71,8 +78,8 @@ test('registrazione, gruppo e spesa: il flusso arriva in pagina', async ({ page 
     data: {
       description: 'Cena E2E',
       amount: '12.50',
-      paid_by: 1,
-      members: [1],
+      paid_by: userId,
+      members: [userId],
       split_method: 'even',
     },
   });
@@ -81,7 +88,7 @@ test('registrazione, gruppo e spesa: il flusso arriva in pagina', async ({ page 
   await page.reload();
   await expect(page.getByText('Cena E2E').first()).toBeVisible();
   await expect(page.getByText('12,50 €').first()).toBeVisible();
-  expect(errors).toEqual([]);
+  expect(errors.pageErrors).toEqual([]);
 });
 
 test('il riepilogo condiviso è leggibile senza account e senza email', async ({ page, browser }) => {
