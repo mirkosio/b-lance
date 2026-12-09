@@ -110,7 +110,7 @@ jobs:
             if flutter build apk --release --split-per-abi; then
               exit 0
             fi
-            sleep 5
+            sleep 30
           done
           exit 1
 

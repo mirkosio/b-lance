@@ -137,6 +137,14 @@ jobs:
           flutter-version: '3.47.7'
           channel: stable
           cache: true
+      - name: Cache dipendenze Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('app-android/android/**/*.gradle*', 'app-android/android/gradle/wrapper/gradle-wrapper.properties') }}
+          restore-keys: gradle-${{ runner.os }}-
       - run: flutter pub get
         working-directory: app-android
       - run: flutter analyze
@@ -153,6 +161,6 @@ jobs:
             if flutter build apk --debug; then
               exit 0
             fi
-            sleep 5
+            sleep 30
           done
           exit 1
