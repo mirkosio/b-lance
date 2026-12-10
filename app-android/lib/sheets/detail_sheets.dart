@@ -99,6 +99,12 @@ class _ExpenseDetailState extends State<_ExpenseDetail> {
     return widget.expense.createdBy == me.userId || me.canExpenseManage;
   }
 
+  bool get _canRestore {
+    final me = _meOf(widget.detail);
+    if (me == null || !widget.expense.voided) return false;
+    return widget.expense.createdBy == me.userId || me.canExpenseManage;
+  }
+
   Future<void> _edit() async {
     final parent = widget.parentContext;
     if (!parent.mounted) return;
@@ -146,6 +152,29 @@ class _ExpenseDetailState extends State<_ExpenseDetail> {
       Navigator.pop(context);
       widget.onDone();
       messenger.showSnackBar(const SnackBar(content: Text('Spesa annullata')));
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() => _busy = false);
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(e.message)));
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _busy = false);
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(describeError(e))));
+    }
+  }
+
+  Future<void> _restore() async {
+    if (!widget.parentContext.mounted) return;
+    final messenger = ScaffoldMessenger.of(widget.parentContext);
+    setState(() => _busy = true);
+    try {
+      await widget.api.restoreExpense(widget.detail.id, widget.expense.id);
+      if (!mounted) return;
+      Navigator.pop(context);
+      widget.onDone();
+      messenger.showSnackBar(const SnackBar(content: Text('Spesa ripristinata')));
     } on ApiException catch (e) {
       if (!mounted) return;
       setState(() => _busy = false);
@@ -315,6 +344,17 @@ class _ExpenseDetailState extends State<_ExpenseDetail> {
             ),
             const SizedBox(height: 8),
           ],
+          if (_canRestore) ...[
+            OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size.fromHeight(50),
+              ),
+              onPressed: _busy ? null : _restore,
+              icon: const Icon(Icons.restore, size: 19),
+              label: const Text('Ripristina spesa'),
+            ),
+            const SizedBox(height: 8),
+          ],
           OutlinedButton(
             style: OutlinedButton.styleFrom(
               minimumSize: const Size.fromHeight(50),
@@ -357,6 +397,40 @@ class _PaymentDetailState extends State<_PaymentDetail> {
         widget.payment.fromUser == me.userId ||
         widget.payment.toUser == me.userId;
     return involved || me.canPaymentManage;
+  }
+
+  bool get _canRestore {
+    final me = _meOf(widget.detail);
+    if (me == null || !widget.payment.voided) return false;
+    final involved =
+        widget.payment.fromUser == me.userId ||
+        widget.payment.toUser == me.userId;
+    return involved || me.canPaymentManage;
+  }
+
+  Future<void> _restore() async {
+    if (!widget.parentContext.mounted) return;
+    final messenger = ScaffoldMessenger.of(widget.parentContext);
+    setState(() => _busy = true);
+    try {
+      await widget.api.restorePayment(widget.detail.id, widget.payment.id);
+      if (!mounted) return;
+      Navigator.pop(context);
+      widget.onDone();
+      messenger.showSnackBar(
+        const SnackBar(content: Text('Pagamento ripristinato')),
+      );
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      setState(() => _busy = false);
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(e.message)));
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _busy = false);
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(describeError(e))));
+    }
   }
 
   Future<void> _delete() async {
@@ -488,6 +562,17 @@ class _PaymentDetailState extends State<_PaymentDetail> {
                     )
                   : const Icon(Icons.delete_outline, size: 19),
               label: const Text('Elimina pagamento'),
+            ),
+            const SizedBox(height: 8),
+          ],
+          if (_canRestore) ...[
+            OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size.fromHeight(50),
+              ),
+              onPressed: _busy ? null : _restore,
+              icon: const Icon(Icons.restore, size: 19),
+              label: const Text('Ripristina pagamento'),
             ),
             const SizedBox(height: 8),
           ],

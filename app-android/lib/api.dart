@@ -859,6 +859,9 @@ class Api {
   Future<void> voidExpense(int groupId, int expenseId) =>
       _req('DELETE', '/api/groups/$groupId/expenses/$expenseId');
 
+  Future<void> restoreExpense(int groupId, int expenseId) =>
+      _req('POST', '/api/groups/$groupId/expenses/$expenseId/restore');
+
   // ---------------------------------------------------------------- ricorrenti
   Future<List<RecurringRule>> recurringRules(int groupId) async {
     final data = await _req(
@@ -936,4 +939,7 @@ class Api {
 
   Future<void> deletePayment(int groupId, int paymentId) =>
       _req('DELETE', '/api/groups/$groupId/payments/$paymentId');
+
+  Future<void> restorePayment(int groupId, int paymentId) =>
+      _req('POST', '/api/groups/$groupId/payments/$paymentId/restore');
 }
