@@ -1040,6 +1040,10 @@ body.site-v2 .auth-shell {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   min-height: calc(100vh - 64px);
 }
+/* Pagine di supporto (recupero, verifica, reset): una sola colonna, senza
+   la testata di marketing che starebbe lì solo per riempire. */
+body.site-v2 .auth-shell.solo { grid-template-columns: minmax(0, 1fr); }
+body.site-v2 .auth-shell.solo .auth-panel { min-height: calc(100vh - 64px); }
 body.site-v2 .auth-aside {
   display: flex;
   align-items: center;
