@@ -60,7 +60,7 @@ from .core.recurring import FREQUENCIES, deactivate_rules_for_user, materialize_
 from .core.share import share_expires_at, share_is_expired
 from .core.splitting import SplitMethod, compute_shares
 from .database import get_db
-from .export import group_csv
+from .export import account_payload, group_csv
 from .models import (
     Expense,
     Group,
@@ -386,6 +386,14 @@ def api_logout_all(
 @router.get("/me")
 def api_me(user: User = Depends(require_api_user)):
     return {"user": _user_json(user)}
+
+
+@router.get("/me/export")
+def api_export_me(
+    user: User = Depends(require_api_user), db: Session = Depends(get_db)
+):
+    """Tutti i dati dell'account in JSON: stesso payload di /account/export."""
+    return account_payload(db, user)
 
 
 _HANDLE_RE = re.compile(r"^[a-z0-9_]{3,20}$")

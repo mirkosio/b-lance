@@ -80,6 +80,10 @@ def test_export_account_contiene_dati_e_non_secret(client: TestClient) -> None:
     assert "token" not in payload
     assert "session_version" not in payload["account"]
 
+    # L'API accetta anche il cookie di sessione: stesso payload del sito.
+    api_payload = client.get("/api/me/export").json()
+    assert api_payload == payload
+
 
 def test_csv_export_non_esegue_formule(client: TestClient) -> None:
     client.post(
