@@ -79,7 +79,8 @@
 
 * { box-sizing: border-box; }
 
-html { -webkit-text-size-adjust: 100%; }
+/* Gli ancoraggi non devono mai finire sotto la topbar fissa. */
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 90px; }
 
 body {
   margin: 0;
