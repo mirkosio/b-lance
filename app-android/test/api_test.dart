@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:blance/api.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -13,6 +14,7 @@ void main() {
     // 400 a tutto: qui serve il socket vero verso il server locale.
     HttpOverrides.global = null;
     SharedPreferences.setMockInitialValues({});
+    FlutterSecureStorage.setMockInitialValues({});
   });
 
   group('token', () {
@@ -29,6 +31,19 @@ void main() {
       final loggedOut = Api();
       await loggedOut.loadToken();
       expect(loggedOut.token, isNull);
+    });
+
+    test('migra il token dalle vecchie SharedPreferences', () async {
+      SharedPreferences.setMockInitialValues({'bl_token': 'token-vecchio'});
+      final api = Api();
+      await api.loadToken();
+      expect(api.token, 'token-vecchio');
+
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getString('bl_token'), isNull);  // niente copia in chiaro
+      final fresh = Api();
+      await fresh.loadToken();
+      expect(fresh.token, 'token-vecchio');
     });
   });
 

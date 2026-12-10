@@ -12,6 +12,7 @@ import 'dart:convert';
 import 'dart:io' as io;
 import 'dart:math';
 
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/io_client.dart' show IOClient;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -170,6 +171,10 @@ class Api {
   bool lastResponseFromCache = false;
 
   static const _tokenKey = 'bl_token';
+  // Il token è un segreto di sessione: su Android vive nell'archivio cifrato
+  // (Keystore), non nelle SharedPreferences in chiaro. Le stesse
+  // SharedPreferences restano per cache e coda, che sono dati dell'app.
+  final FlutterSecureStorage _secure = const FlutterSecureStorage();
   static const _cachePrefix = 'bl_api_cache_v1_';
   static const _queuePrefix = 'bl_pending_mutations_v1_';
   int pendingMutationCount = 0;
@@ -254,8 +259,17 @@ class Api {
 
   Future<void> loadToken() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
-      token = prefs.getString(_tokenKey);
+      token = await _secure.read(key: _tokenKey);
+      if (token == null) {
+        // Migrazione una-tantum dalle vecchie SharedPreferences in chiaro.
+        final prefs = await SharedPreferences.getInstance();
+        final legacy = prefs.getString(_tokenKey);
+        if (legacy != null) {
+          await _secure.write(key: _tokenKey, value: legacy);
+          await prefs.remove(_tokenKey);
+          token = legacy;
+        }
+      }
     } catch (_) {
       // Storage di sistema incazzato (capita su alcuni device): l'app
       // resta usabile, al prossimo avvio chiede di nuovo il login.
@@ -385,12 +399,14 @@ class Api {
       pendingMutationCount = 0;
     }
     try {
-      final prefs = await SharedPreferences.getInstance();
       if (value == null) {
-        await prefs.remove(_tokenKey);
+        await _secure.delete(key: _tokenKey);
       } else {
-        await prefs.setString(_tokenKey, value);
+        await _secure.write(key: _tokenKey, value: value);
       }
+      // Non lasciare copie in chiaro del token in giro.
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove(_tokenKey);
     } catch (_) {
       // Se il storage non scrive, il token vale solo per questa sessione:
       // meglio un login ripetuto che un'app che non parte.
