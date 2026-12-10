@@ -6,6 +6,7 @@ import '../notifications.dart';
 import '../theme_controller.dart';
 import '../sheets/about_sheet.dart';
 import '../ui.dart';
+import 'friends_screen.dart';
 import 'login_screen.dart';
 
 /// Profilo: account, aspetto, sicurezza. Niente impostazioni finte.
@@ -300,6 +301,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 subtitle: const Text('PayPal, Satispay, Revolut o IBAN, se vuoi'),
                 trailing: const Icon(Icons.chevron_right, size: 20),
                 onTap: _busy ? null : _editWallets,
+              ),
+              const Divider(indent: 16, endIndent: 16),
+              ListTile(
+                leading: Icon(Icons.group_outlined, color: accent),
+                title: const Text('Amici'),
+                subtitle: const Text('Codice personale, richieste e rimozione'),
+                trailing: const Icon(Icons.chevron_right, size: 20),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => FriendsScreen(api: widget.api),
+                  ),
+                ),
               ),
               const Divider(indent: 16, endIndent: 16),
               ValueListenableBuilder<ThemeMode>(

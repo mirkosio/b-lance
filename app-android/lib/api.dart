@@ -686,6 +686,30 @@ class Api {
   bool currenciesLoaded = false;
 
   // ---------------------------------------------------------------- gruppi
+  // ---------------------------------------------------------------- amici
+  Future<FriendsData> friends() async {
+    final data = await _req('GET', '/api/friends') as Map<String, dynamic>;
+    return FriendsData(
+      friends: (data['friends'] as List<dynamic>? ?? const [])
+          .whereType<Map>()
+          .map((j) => Friend.fromJson(Map<String, dynamic>.from(j)))
+          .toList(),
+      code: (data['code'] as String?) ?? '',
+    );
+  }
+
+  Future<void> requestFriend(String query) => _req(
+    'POST',
+    '/api/friends/request',
+    body: {'query': query},
+  );
+
+  Future<void> acceptFriend(int otherId) =>
+      _req('POST', '/api/friends/$otherId/accept');
+
+  Future<void> removeFriend(int otherId) =>
+      _req('DELETE', '/api/friends/$otherId');
+
   Future<List<GroupSummary>> groups() async {
     final data = await _req('GET', '/api/groups') as Map<String, dynamic>;
     return (data['groups'] as List<dynamic>)
