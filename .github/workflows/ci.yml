@@ -15,9 +15,42 @@ concurrency:
 
 jobs:
   python:
-    name: Python (SQLite)
+    name: Python ${{ matrix.python-version }} (SQLite)
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        # 3.12 = produzione (Vercel); 3.14 = ambiente di sviluppo locale.
+        python-version: ['3.12', '3.14']
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+      - run: python -m pip install -r requirements-dev.txt
+      - name: Lint (gate incrementale)
+        if: matrix.python-version == '3.12'
+        run: python -m ruff check app tests
+      - name: Type check (moduli type-clean)
+        if: matrix.python-version == '3.12'
+        run: python -m mypy
+      - name: Test con copertura
+        if: matrix.python-version == '3.12'
+        run: python -m pytest tests/ -q -n auto --cov --cov-report=term-missing --cov-fail-under=86
+      - name: Test (altra versione Python)
+        if: matrix.python-version != '3.12'
+        run: python -m pytest tests/ -q -n auto
+      - name: Test indipendenti dall'ordine
+        if: matrix.python-version == '3.12'
+        run: python -m pytest tests/test_share.py tests/test_friends.py tests/test_qr.py -q
+
+  audit:
+    name: Audit dipendenze
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
@@ -26,14 +59,17 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-dev.txt
       - run: python -m pip install -r requirements-dev.txt
-      - name: Lint (gate incrementale)
-        run: python -m ruff check app tests
-      - name: Type check (moduli type-clean)
-        run: python -m mypy
-      - name: Test con copertura
-        run: python -m pytest tests/ -q -n auto --cov --cov-report=term-missing --cov-fail-under=86
-      - name: Test indipendenti dall'ordine
-        run: python -m pytest tests/test_share.py tests/test_friends.py tests/test_qr.py -q
+      - name: Vulnerabilità Python
+        run: python -m pip_audit -r requirements.txt
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - name: Vulnerabilità npm (frontend)
+        run: npm audit --omit=dev
+        working-directory: frontend
+      - name: Vulnerabilità npm (E2E)
+        run: npm audit --omit=dev
+        working-directory: e2e
 
   postgres:
     name: Python (Postgres effimero)
