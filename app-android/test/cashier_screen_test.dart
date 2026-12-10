@@ -44,6 +44,22 @@ void main() {
     expect(find.text('Chi ha pagato'), findsOneWidget);
   });
 
+  testWidgets('aggiungere una spesa la mostra nella cassa', (tester) async {
+    await _pumpPhone(tester, CashierGroupScreen(group: _group()));
+
+    await tester.tap(find.text('Spesa').first);
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Descrizione (es. Cena)'),
+      'Pizza',
+    );
+    await tester.enterText(find.widgetWithText(TextField, 'Importo'), '10');
+    await tester.tap(find.text('Aggiungi'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Pizza'), findsWidgets);
+  });
+
   testWidgets('la home del Cassiere parte vuota senza errori', (tester) async {
     await _pumpPhone(tester, const CashierHomeScreen());
 
