@@ -9,15 +9,16 @@ from __future__ import annotations
 
 import csv
 import io
-from datetime import datetime, timezone
+import json
+from datetime import date, datetime, timezone
 from xml.sax.saxutils import escape
 
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.orm import Session, selectinload
 
 from .core.categories import category_label
 from .core.money import format_amount, format_amount_plain
-from .models import Expense, Group, Payment, User
+from .models import Expense, Group, GroupMember, Payment, RecurringExpense, User
 from .services import compute_balances
 
 
@@ -432,3 +433,144 @@ def summary_pdf(db: Session, group: Group) -> bytes:
     )
     doc.build(story)
     return buffer.getvalue()
+
+
+def account_payload(db: Session, user: User) -> dict:
+    """Esporta i dati dell’account e le attività che lo riguardano."""
+    memberships = db.scalars(
+        select(GroupMember)
+        .options(selectinload(GroupMember.group))
+        .where(GroupMember.user_id == user.id)
+    ).all()
+    group_ids = [membership.group_id for membership in memberships]
+    group_names = {m.group_id: m.group.name for m in memberships}
+
+    expense_query = select(Expense).options(selectinload(Expense.shares)).where(
+        or_(Expense.created_by == user.id, Expense.paid_by == user.id)
+    )
+    if group_ids:
+        expense_query = select(Expense).options(selectinload(Expense.shares)).where(
+            or_(
+                Expense.created_by == user.id,
+                Expense.paid_by == user.id,
+                Expense.group_id.in_(group_ids),
+            )
+        )
+    expenses = db.scalars(expense_query.order_by(Expense.created_at)).all()
+    payment_query = select(Payment).where(
+        or_(
+            Payment.created_by == user.id,
+            Payment.from_user == user.id,
+            Payment.to_user == user.id,
+        )
+    )
+    if group_ids:
+        payment_query = select(Payment).where(
+            or_(
+                Payment.created_by == user.id,
+                Payment.from_user == user.id,
+                Payment.to_user == user.id,
+                Payment.group_id.in_(group_ids),
+            )
+        )
+    payments = db.scalars(payment_query.order_by(Payment.created_at)).all()
+    recurring = (
+        db.scalars(
+            select(RecurringExpense)
+            .where(RecurringExpense.group_id.in_(group_ids))
+            .order_by(RecurringExpense.created_at)
+        ).all()
+        if group_ids
+        else []
+    )
+
+    def iso(value):
+        return value.isoformat() if value else None
+
+    payload = {
+        "exported_at": date.today().isoformat(),
+        "account": {
+            "id": user.id,
+            "name": user.name,
+            "email": user.email,
+            "handle": user.handle,
+            "color": user.color,
+            "created_at": iso(user.created_at),
+        },
+        "memberships": [
+            {
+                "group_id": m.group_id,
+                "group_name": m.group.name,
+                "role": m.role,
+                "permissions": m.perms,
+                "joined_at": iso(m.joined_at),
+            }
+            for m in memberships
+        ],
+        "expenses": [
+            {
+                "id": e.id,
+                "group_id": e.group_id,
+                "group_name": group_names.get(e.group_id),
+                "description": e.description,
+                "category": e.category,
+                "amount_minor": e.amount_minor,
+                "currency": e.currency,
+                "base_amount_minor": e.base_amount_minor,
+                "base_currency": e.base_currency,
+                "fx_rate": e.fx_rate,
+                "paid_by": e.paid_by,
+                "created_by": e.created_by,
+                "created_at": iso(e.created_at),
+                "updated_at": iso(e.updated_at),
+                "voided_at": iso(e.voided_at),
+                "shares": [
+                    {"user_id": share.user_id, "amount_minor": share.amount_minor}
+                    for share in e.shares
+                ],
+            }
+            for e in expenses
+        ],
+        "payments": [
+            {
+                "id": payment.id,
+                "group_id": payment.group_id,
+                "group_name": group_names.get(payment.group_id),
+                "from_user": payment.from_user,
+                "to_user": payment.to_user,
+                "amount_minor": payment.amount_minor,
+                "currency": payment.currency,
+                "note": payment.note,
+                "created_at": iso(payment.created_at),
+                "voided_at": iso(payment.voided_at),
+            }
+            for payment in payments
+        ],
+        "recurring_expenses": [
+            {
+                "id": rule.id,
+                "group_id": rule.group_id,
+                "group_name": group_names.get(rule.group_id),
+                "description": rule.description,
+                "category": rule.category,
+                "amount_minor": rule.amount_minor,
+                "currency": rule.currency,
+                "base_amount_minor": rule.base_amount_minor,
+                "base_currency": rule.base_currency,
+                "fx_rate": rule.fx_rate,
+                "split_method": rule.split_method,
+                "paid_by": rule.paid_by,
+                "members": json.loads(rule.members_json or "[]"),
+                "values": json.loads(rule.values_json or "{}"),
+                "shares": json.loads(rule.shares_json or "{}"),
+                "frequency": rule.frequency,
+                "interval": rule.interval,
+                "next_run": iso(rule.next_run),
+                "last_run_at": iso(rule.last_run_at),
+                "active": rule.active,
+                "created_at": iso(rule.created_at),
+            }
+            for rule in recurring
+        ],
+    }
+    return payload
