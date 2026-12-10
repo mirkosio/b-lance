@@ -293,6 +293,49 @@ async def security_headers(request: Request, call_next):
 # Request id accettato dal client solo se innocuo (niente header injection).
 _REQUEST_ID_RE = _re_import.compile(r"[A-Za-z0-9_-]{1,64}")
 
+# Metodi che cambiano stato: qui il browser deve dichiarare la sua origine.
+_UNSAFE_METHODS = frozenset({"POST", "PUT", "PATCH", "DELETE"})
+
+
+def _request_origin(request: Request) -> str:
+    scheme = "https" if _is_https(request) else request.url.scheme
+    host = request.headers.get("host") or request.url.netloc
+    return f"{scheme}://{host}"
+
+
+def _same_origin(value: str, expected: str) -> bool:
+    try:
+        parsed = urlsplit(value)
+    except ValueError:
+        return False
+    if not parsed.scheme or not parsed.netloc:
+        return False
+    return f"{parsed.scheme}://{parsed.netloc}".lower() == expected.lower()
+
+
+@app.middleware("http")
+async def csrf_origin_guard(request: Request, call_next):
+    """Secondo strato CSRF oltre a SameSite=Lax.
+
+    I browser moderni mandano `Origin` sulle richieste non sicure: se c'è e
+    non è il nostro dominio, la richiesta è cross-site e va rifiutata. I
+    client non-browser (app Android, curl, test) non mandano `Origin` né
+    `Referer` e restano ammessi. Il cookie di sessione, con SameSite=Lax,
+    non accompagnerebbe comunque una POST cross-site.
+    """
+    if request.method in _UNSAFE_METHODS:
+        expected = _request_origin(request)
+        origin = request.headers.get("origin", "")
+        referer = request.headers.get("referer", "")
+        # Una HTTPException qui non passerebbe dall'ExceptionMiddleware
+        # (è più interno): rispondo direttamente.
+        if origin:
+            if origin != "null" and not _same_origin(origin, expected):
+                return JSONResponse({"detail": "Origine non valida"}, status_code=403)
+        elif referer and not _same_origin(referer, expected):
+            return JSONResponse({"detail": "Origine non valida"}, status_code=403)
+    return await call_next(request)
+
 
 @app.middleware("http")
 async def access_log(request: Request, call_next):

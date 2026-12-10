@@ -255,3 +255,45 @@ def test_contrasto_bottone_e_errori_auth() -> None:
                       editorial, re.S).group(1)
     assert _contrast(color, sage) >= 4.5
     assert ".auth-card .field-error { color: var(--s-cream); }" in public
+
+
+# ---------------------------------------------------------------------- CSRF
+def test_origine_cross_site_rifiutata_solo_sulle_scritture(client: TestClient) -> None:
+    evil = {"Origin": "https://evil.example"}
+    payload = {"name": "Mallory", "email": "mallory@example.com", "password": "secret123"}
+
+    blocked = client.post("/register", data=payload, headers=evil, follow_redirects=False)
+    assert blocked.status_code == 403
+    # La richiesta rifiutata non ha creato nulla.
+    assert client.post(
+        "/login", data={"email": payload["email"], "password": payload["password"]}
+    ).status_code == 400
+
+    # GET non è toccato dal controllo.
+    assert client.get("/faq", headers=evil).status_code == 200
+
+    # Referer estraneo, senza Origin.
+    blocked = client.post(
+        "/register",
+        data={**payload, "email": "mallory2@example.com"},
+        headers={"Referer": "https://evil.example/form"},
+        follow_redirects=False,
+    )
+    assert blocked.status_code == 403
+
+    # Stessa origine: passa.
+    ok = client.post(
+        "/register",
+        data={**payload, "email": "mallory3@example.com"},
+        headers={"Origin": "http://testserver"},
+        follow_redirects=False,
+    )
+    assert ok.status_code == 303
+
+    # Client non-browser (app Android): nessun Origin, passa.
+    ok = client.post(
+        "/register",
+        data={**payload, "email": "mallory4@example.com"},
+        follow_redirects=False,
+    )
+    assert ok.status_code == 303
