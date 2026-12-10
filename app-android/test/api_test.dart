@@ -9,6 +9,9 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUp(() {
+    // flutter_test sostituisce HttpClient con un finto client che risponde
+    // 400 a tutto: qui serve il socket vero verso il server locale.
+    HttpOverrides.global = null;
     SharedPreferences.setMockInitialValues({});
   });
 
