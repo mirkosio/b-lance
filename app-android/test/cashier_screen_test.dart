@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:blance/cashier/cashier_models.dart';
 import 'package:blance/cashier/cashier_screen.dart';
 import 'package:flutter/material.dart';
@@ -58,6 +60,24 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Pizza'), findsWidgets);
+  });
+
+  testWidgets('registrare un pagamento lo salva nel Cassiere', (tester) async {
+    await _pumpPhone(tester, CashierGroupScreen(group: _group()));
+
+    await tester.tap(find.byTooltip('Altre azioni'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Registra pagamento'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, 'Importo'), '5');
+    await tester.tap(find.text('Registra'));
+    await tester.pumpAndSettle();
+
+    final prefs = await SharedPreferences.getInstance();
+    final saved = jsonDecode(prefs.getString('bl_cashier_groups_v1')!) as List;
+    final payments = (saved.first as Map)['payments'] as List;
+    expect(payments, hasLength(1));
+    expect((payments.first as Map)['amount_minor'], 500);
   });
 
   testWidgets('la home del Cassiere parte vuota senza errori', (tester) async {
