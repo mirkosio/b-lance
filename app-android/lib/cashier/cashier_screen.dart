@@ -14,6 +14,7 @@ import '../widgets/currency_picker.dart';
 import '../widgets/logo_mark.dart';
 import '../widgets/skeleton.dart';
 import 'cashier_models.dart';
+import 'cashier_payment_sheet.dart';
 import 'cashier_service.dart';
 import 'cashier_summary_card.dart';
 
@@ -872,165 +873,21 @@ class _CashierGroupScreenState extends State<CashierGroupScreen> {
       );
       return;
     }
-    final expo = _exponentOf(_group.currency);
-    final amount = TextEditingController();
-    final note = TextEditingController();
-    int fromId = _group.members.first.id;
-    int toId = _group.members[1].id;
-
-    final ok = await showModalBottomSheet<bool>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (ctx) {
-        return StatefulBuilder(
-          builder: (ctx, setModal) {
-            return SafeArea(
-              child: Padding(
-                padding: EdgeInsets.only(
-                  left: 16,
-                  right: 16,
-                  top: 16,
-                  bottom: MediaQuery.of(ctx).viewInsets.bottom + 16,
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const Text(
-                      'Registra pagamento',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w800,
-                        fontSize: 18,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      'Segna un bonifico o contanti già scambiati.',
-                      style: TextStyle(color: mutedOn(ctx), fontSize: 13),
-                    ),
-                    const SizedBox(height: 16),
-                    const Text(
-                      'Da',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w600,
-                        fontSize: 14,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        for (final m in _group.members)
-                          ChoiceChip(
-                            label: Text(m.name),
-                            selected: fromId == m.id,
-                            onSelected: (_) => setModal(() => fromId = m.id),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 14),
-                    const Text(
-                      'A',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w600,
-                        fontSize: 14,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        for (final m in _group.members)
-                          ChoiceChip(
-                            label: Text(m.name),
-                            selected: toId == m.id,
-                            onSelected: (_) => setModal(() => toId = m.id),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 14),
-                    TextField(
-                      controller: amount,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      decoration: InputDecoration(
-                        labelText: 'Importo',
-                        prefixText: '${_group.currency} ',
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    TextField(
-                      controller: note,
-                      decoration: const InputDecoration(
-                        labelText: 'Nota (facoltativa)',
-                        hintText: 'Es. bonifico, contanti',
-                      ),
-                    ),
-                    const SizedBox(height: 18),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: TextButton(
-                            onPressed: () => Navigator.pop(ctx, false),
-                            child: const Text('Annulla'),
-                          ),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: FilledButton(
-                            onPressed: () {
-                              final minor = parseCashierAmount(
-                                amount.text,
-                                expo,
-                              );
-                              if (fromId == toId) {
-                                ScaffoldMessenger.of(ctx).showSnackBar(
-                                  const SnackBar(
-                                    content: Text(
-                                      'Chi paga e chi incassa devono essere diversi',
-                                    ),
-                                  ),
-                                );
-                                return;
-                              }
-                              if (minor == null || minor <= 0) {
-                                ScaffoldMessenger.of(ctx).showSnackBar(
-                                  const SnackBar(
-                                    content: Text('Importo non valido'),
-                                  ),
-                                );
-                                return;
-                              }
-                              Navigator.pop(ctx, true);
-                            },
-                            child: const Text('Registra'),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            );
-          },
-        );
-      },
+    final draft = await showCashierPaymentSheet(
+      context,
+      members: _group.members,
+      currency: _group.currency,
+      exponent: _exponentOf(_group.currency),
     );
-    if (ok != true) return;
-    final minor = parseCashierAmount(amount.text, expo);
-    if (minor == null || minor <= 0) return;
+    if (draft == null) return;
     setState(() {
       _group.payments.add(
         CashierPayment(
           id: DateTime.now().millisecondsSinceEpoch % 1000000000,
-          fromId: fromId,
-          toId: toId,
-          amountMinor: minor,
-          note: note.text.trim(),
+          fromId: draft.fromId,
+          toId: draft.toId,
+          amountMinor: draft.amountMinor,
+          note: draft.note,
         ),
       );
     });
