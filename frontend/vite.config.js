@@ -8,18 +8,29 @@ export default defineConfig({
     'process.env': '{}',
   },
   build: {
-    lib: {
-      entry: './src/main.jsx',
-      formats: ['es'],
-      fileName: () => 'blance.js',
-    },
     outDir: '../app/static/build',
     emptyOutDir: true,
+    // Un solo foglio di stile: base.html ne carica uno solo.
+    cssCodeSplit: false,
     rollupOptions: {
+      input: './src/main.jsx',
       output: {
         entryFileNames: 'blance.js',
+        // I vendor cambiano di rado: con un hash restano in cache del browser
+        // anche quando il codice dell'app cambia.
+        chunkFileNames: 'blance-[name]-[hash].js',
         assetFileNames: 'blance.[ext]',
-        manualChunks: undefined,
+        manualChunks(id) {
+          if (id.includes('node_modules/react') || id.includes('node_modules/scheduler')) {
+            return 'react';
+          }
+          if (id.includes('node_modules/gsap') || id.includes('node_modules/@gsap')) {
+            return 'gsap';
+          }
+          if (id.includes('node_modules/lenis')) {
+            return 'lenis';
+          }
+        },
       },
     },
   },
