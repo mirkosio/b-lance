@@ -748,7 +748,7 @@ def register(
             },
             status_code=400,
         )
-    palette = ["#6366f1", "#ec4899", "#f59e0b", "#10b981", "#0ea5e9", "#8b5cf6"]
+    palette = ["#5F8D6E", "#47684F", "#3B7A52", "#9DC3AA", "#2F6B45", "#5C6B60"]
     user = User(
         name=name.strip(),
         email=email,

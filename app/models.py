@@ -41,7 +41,7 @@ class User(Base):
     name: Mapped[str] = mapped_column(String(120))
     password_hash: Mapped[str] = mapped_column(String(255))
     # Color per riconoscere i membri nei grafici/saldi.
-    color: Mapped[str] = mapped_column(String(9), default="#6366f1")
+    color: Mapped[str] = mapped_column(String(9), default="#5F8D6E")
     # Handle pubblico per farsi trovare e invitare senza condividere la rubrica.
     # None = non impostato. Sempre minuscolo, unico.
     handle: Mapped[str | None] = mapped_column(String(30), unique=True, index=True, nullable=True)
