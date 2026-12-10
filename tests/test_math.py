@@ -207,3 +207,13 @@ def test_validate_shares_catches_mismatch() -> None:
     with pytest.raises(MoneyError):
         validate_shares_sum(1000, [400, 400])
     validate_shares_sum(1000, [500, 500])  # non deve fallire
+
+
+@given(st.lists(st.integers(min_value=0, max_value=10**6), min_size=1, max_size=8))
+def test_split_exact_roundtrip(parts: list[int]) -> None:
+    """Una divisione esatta valida si rilegge identica; con un totale diverso rifiuta."""
+    shares = dict(enumerate(parts))
+    total = sum(parts)
+    assert split_exact(total, shares) == shares
+    with pytest.raises(MoneyError):
+        split_exact(total + 1, shares)

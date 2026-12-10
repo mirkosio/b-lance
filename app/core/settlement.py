@@ -4,9 +4,11 @@ Dato l'insieme dei saldi (saldo positivo = ti devono, negativo = devi),
 calcola il numero MINIMO di trasferimenti per azzerare tutto.
 Nessuno paga più del dovuto, nessun centesimo va perso.
 
-Algoritmo greedy (ottimo per questo problema): prendo il creditore con
-più credito e il debitore con più debito, li bilancio, ripeto.
-Risultato: al massimo (n-1) trasferimenti per n persone.
+Algoritmo greedy: prendo il creditore con più credito e il debitore con
+più debito, li bilancio, ripeto. È deterministico e produce al massimo
+(n-1) trasferimenti per n persone, ma NON è garantito il minimo assoluto:
+trovare il numero minimo di trasferimenti è un problema NP-hard, e il
+greedy è un'euristica ragionevole, non una prova di ottimalità.
 
 I saldi sono centesimi con segno: int con qualsiasi segno.
 """
