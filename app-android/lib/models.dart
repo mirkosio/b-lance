@@ -545,3 +545,38 @@ class RecurringRule {
         .toList(),
   );
 }
+
+/// Una persona nella lista amici: accettata, in arrivo o in uscita.
+class Friend {
+  const Friend({
+    required this.id,
+    required this.name,
+    required this.handle,
+    required this.status,
+    required this.incoming,
+  });
+
+  final int id;
+  final String name;
+  final String handle;
+  final String status;
+  final bool incoming;
+
+  bool get accepted => status == 'accepted';
+
+  factory Friend.fromJson(Map<String, dynamic> j) => Friend(
+    id: j['id'] as int,
+    name: (j['name'] as String?) ?? '?',
+    handle: (j['handle'] as String?) ?? '',
+    status: (j['status'] as String?) ?? 'pending',
+    incoming: j['incoming'] == true,
+  );
+}
+
+/// Risposta di /api/friends: amicizie e codice personale da condividere.
+class FriendsData {
+  const FriendsData({required this.friends, required this.code});
+
+  final List<Friend> friends;
+  final String code;
+}
