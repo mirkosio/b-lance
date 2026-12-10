@@ -56,7 +56,7 @@ def build_stats(expenses, names: dict[int, str], now: datetime | None = None) ->
     ]
 
     # Colori del design system, nell'ordine in cui compaiono le categorie.
-    palette = ("#5f8d6e", "#a8823c", "#a84a34", "#3b7a52", "#5c6b60", "#47684f")
+    palette = ("#5f8d6e", "#3b7a52", "#47684f", "#5c6b60", "#9dc3aa", "#2f6b45")
     donut = []
     cumulative = 0.0
     for item in categories:

@@ -297,7 +297,7 @@ def api_register(data: RegisterIn, request: Request, db: Session = Depends(get_d
         raise HTTPException(400, detail="Il nome non può essere vuoto")
     if get_user_by_email(db, email):
         raise HTTPException(400, detail="Esiste già un account con questa email.")
-    palette = ["#6366f1", "#ec4899", "#f59e0b", "#10b981", "#0ea5e9", "#8b5cf6"]
+    palette = ["#5F8D6E", "#47684F", "#3B7A52", "#9DC3AA", "#2F6B45", "#5C6B60"]
     user = User(
         name=data.name.strip(),
         email=email,
