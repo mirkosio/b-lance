@@ -86,6 +86,9 @@ tests/                suite backend
 
 ## Avvio locale
 
+Serve Python 3.12 o superiore (la CI prova 3.12, la versione di produzione, e
+3.14, quella dello sviluppo locale).
+
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
