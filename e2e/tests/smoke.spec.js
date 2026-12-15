@@ -64,28 +64,19 @@ test('registrazione, gruppo e spesa: il flusso arriva in pagina', async ({ page 
   await page.locator('button.btn.block[type=submit]').click();
   await page.waitForURL((url) => !url.pathname.startsWith('/register'));
 
-  // L'id utente non è stabile tra un run e l'altro: si chiede al server.
-  const me = await (await page.request.get('/api/me')).json();
-  const userId = me.user.id;
-
   await page.goto('/groups/new');
   await page.fill('#group-name', 'Viaggio E2E');
   await page.locator('button.btn.block[type=submit]').click();
   await page.waitForURL(/\/groups\/\d+/);
-  const groupId = page.url().match(/\/groups\/(\d+)/)[1];
 
-  const created = await page.request.post(`/api/groups/${groupId}/expenses`, {
-    data: {
-      description: 'Cena E2E',
-      amount: '12.50',
-      paid_by: userId,
-      members: [userId],
-      split_method: 'even',
-    },
-  });
-  expect(created.status()).toBe(200);
+  // Spesa inserita dal form vero, non dall'API: è l'interfaccia che stiamo
+  // testando (campi, partecipanti preselezionati, redirect).
+  await page.locator('#add-expense').evaluate((el) => { el.open = true; });
+  await page.fill('#exp-description', 'Cena E2E');
+  await page.fill('#exp-amount', '12.50');
+  await page.locator('#expense-form button[type=submit]').click();
+  await page.waitForURL(/\/groups\/\d+/);
 
-  await page.reload();
   await expect(page.getByText('Cena E2E').first()).toBeVisible();
   await expect(page.getByText('12,50 €').first()).toBeVisible();
   expect(errors.pageErrors).toEqual([]);
