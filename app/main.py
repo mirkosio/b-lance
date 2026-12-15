@@ -162,7 +162,7 @@ def _is_https(request: Request) -> bool:
 
 # Una sola fonte per la versione mostrata nelle pagine informative del sito.
 # Il test test_versione_coerente la confronta con ui.dart e con il README.
-APP_VERSION = "1.9.5"
+APP_VERSION = "1.9.6"
 logger = logging.getLogger("b-lance")
 
 
