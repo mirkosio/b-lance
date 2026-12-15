@@ -4,4 +4,13 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Nelle build di DEBUG disattiviamo Impeller: è il renderer che fa
+         crashare l'emulatore Android quando gira con GPU software (il caso
+         di questa macchina headless). Le build di RELEASE non sono toccate
+         da questo manifest e mantengono il renderer predefinito. -->
+    <application>
+        <meta-data
+            android:name="io.flutter.embedding.android.EnableImpeller"
+            android:value="false" />
+    </application>
 </manifest>
