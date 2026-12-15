@@ -22,7 +22,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
+      # Con workflow_dispatch il branch di default sarebbe main: per una
+      # release si costruisce sempre il commit del tag richiesto.
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
 
       # Il rilascio non si fidà di una CI separata: esegue gli stessi gate,
       # così un tag su un commit rotto non può pubblicare un APK.
