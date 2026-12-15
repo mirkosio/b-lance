@@ -102,12 +102,13 @@ jobs:
           storeFile=keystore.jks
           EOF
 
-      - name: Build APK per ABI
+      - name: Build APK (per ABI e universale)
         working-directory: app-android
         run: |
           for attempt in 1 2 3; do
             echo "Build Android: tentativo $attempt"
-            if flutter build apk --release --split-per-abi; then
+            if flutter build apk --release --split-per-abi &&
+               flutter build apk --release; then
               exit 0
             fi
             sleep 30
@@ -119,10 +120,15 @@ jobs:
           VERSION: ${{ steps.version.outputs.value }}
         run: |
           set -e
+          # Universale: un solo file che va bene su qualsiasi telefono.
+          cp app-android/build/app/outputs/flutter-apk/app-release.apk \
+            "APK_${VERSION}_universal.apk"
           for apk in app-android/build/app/outputs/flutter-apk/app-*-release.apk; do
             abi=$(basename "$apk" | sed -E 's/app-(.*)-release\.apk/\1/')
             cp "$apk" "APK_${VERSION}_${abi}.apk"
-            sha256sum "APK_${VERSION}_${abi}.apk" > "APK_${VERSION}_${abi}.apk.sha256"
+          done
+          for apk in APK_*.apk; do
+            sha256sum "$apk" > "$apk.sha256"
           done
           ls -lh APK_*.apk APK_*.sha256
 
