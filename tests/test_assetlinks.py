@@ -18,8 +18,12 @@ def test_assetlinks_serve_lapk(client: TestClient):
     target = data[0]["target"]
     assert target["namespace"] == "android_app"
     assert target["package_name"] == "com.mirkosio.blance"
-    # La fingerprint SHA-256 del keystore che firma l'APK.
-    assert target["sha256_cert_fingerprints"] == [
-        "9F:D8:69:2E:7F:92:8E:B9:07:5D:5F:47:C9:F5:76:A7:45:A7:5B:E7:5C:6E:76:19:49:A2:49:84:6D:E2:F0:3C"
+    # La fingerprint SHA-256 del keystore che firma l'APK pubblicato.
+    fingerprints = target["sha256_cert_fingerprints"]
+    assert fingerprints == [
+        "9E:E6:2B:F2:32:4B:FC:D1:3C:88:ED:0D:D5:9F:B8:96:99:92:FD:A8:95:80:37:AD:7A:56:65:11:C6:3E:0A:96"
     ]
+    for value in fingerprints:
+        assert len(value.split(":")) == 32
+        int(value.replace(":", ""), 16)  # esadecimale valido
     assert data[0]["relation"] == ["delegate_permission/common.handle_all_urls"]
