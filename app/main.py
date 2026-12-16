@@ -459,8 +459,10 @@ async def assetlinks():
                 "namespace": "android_app",
                 "package_name": "com.mirkosio.blance",
                 "sha256_cert_fingerprints": [
-                    # Firma reale dell'APK (keystore b-lance).
-                    "9F:D8:69:2E:7F:92:8E:B9:07:5D:5F:47:C9:F5:76:A7:45:A7:5B:E7:5C:6E:76:19:49:A2:49:84:6D:E2:F0:3C"
+                    # Firma reale dell'APK pubblicato (verificata con
+                    # apksigner sull'APK di release). Il workflow di release
+                    # ricontrolla che questo valore coincida col keystore.
+                    "9E:E6:2B:F2:32:4B:FC:D1:3C:88:ED:0D:D5:9F:B8:96:99:92:FD:A8:95:80:37:AD:7A:56:65:11:C6:3E:0A:96"
                 ],
             },
         }
