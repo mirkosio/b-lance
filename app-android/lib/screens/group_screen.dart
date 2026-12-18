@@ -494,8 +494,11 @@ class _GroupScreenState extends State<GroupScreen> {
       await showModalBottomSheet<void>(
         context: context,
         showDragHandle: true,
+        // Con il QR il foglio è alto: deve poter scorrere invece di andare
+        // in overflow su schermi bassi.
+        isScrollControlled: true,
         builder: (ctx) => SafeArea(
-          child: Padding(
+          child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 20),
             child: Column(
               mainAxisSize: MainAxisSize.min,
