@@ -437,8 +437,8 @@ class _GroupScreenState extends State<GroupScreen> {
   }
 
   Future<void> _copyInvite(GroupDetail d) async {
-    // Il link segue il server configurato (l'API e sempre il sito stesso).
-    final link = '${widget.api.base}/join/${d.inviteCode}';
+    // Il link segue il server configurato (l'API è sempre il sito stesso).
+    final link = widget.api.joinLink(d.inviteCode);
     await Clipboard.setData(ClipboardData(text: link));
     _snack('Link di invito copiato: incollalo su WhatsApp');
   }
@@ -448,7 +448,7 @@ class _GroupScreenState extends State<GroupScreen> {
       context,
       groupName: d.name,
       code: d.inviteCode,
-      link: '${widget.api.base}/join/${d.inviteCode}',
+      link: widget.api.joinLink(d.inviteCode),
     );
   }
 

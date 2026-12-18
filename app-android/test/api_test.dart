@@ -184,6 +184,14 @@ void main() {
     });
   });
 
+  group('joinLink', () {
+    test('il QR e il link copiato puntano al server configurato', () {
+      final api = Api(base: 'https://b-lance.test');
+      expect(api.joinLink('ABC123'), 'https://b-lance.test/join/ABC123');
+      expect(Api(base: 'http://10.0.2.2:8040').joinLink('X1'), 'http://10.0.2.2:8040/join/X1');
+    });
+  });
+
   group('describeError', () {
     test('ApiException: restituisce il messaggio del server', () {
       expect(

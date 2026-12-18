@@ -686,6 +686,9 @@ class Api {
   bool currenciesLoaded = false;
 
   // ---------------------------------------------------------------- gruppi
+  /// Link d'invito al gruppo: è anche il contenuto del QR.
+  String joinLink(String inviteCode) => '$base/join/$inviteCode';
+
   // ---------------------------------------------------------------- amici
   Future<FriendsData> friends() async {
     final data = await _req('GET', '/api/friends') as Map<String, dynamic>;
