@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -518,6 +519,30 @@ class _GroupScreenState extends State<GroupScreen> {
                       style: TextStyle(color: mutedOn(ctx), fontSize: 12.5),
                     ),
                   ),
+                const SizedBox(height: 12),
+                // Stesso QR del sito: lo si inquadra da un altro telefono.
+                Center(
+                  child: Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: QrImageView(
+                      data: url,
+                      size: 180,
+                      backgroundColor: Colors.white,
+                      eyeStyle: const QrEyeStyle(
+                        eyeShape: QrEyeShape.square,
+                        color: Color(0xFF242B27),
+                      ),
+                      dataModuleStyle: const QrDataModuleStyle(
+                        dataModuleShape: QrDataModuleShape.square,
+                        color: Color(0xFF3D644B),
+                      ),
+                    ),
+                  ),
+                ),
                 const SizedBox(height: 12),
                 SelectableText(url, style: const TextStyle(fontSize: 12.5)),
                 const SizedBox(height: 16),
