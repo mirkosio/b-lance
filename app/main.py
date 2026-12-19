@@ -3515,8 +3515,8 @@ def public_share_page(token: str, request: Request, db: Session = Depends(get_db
   <meta property="og:image:alt" content="b-lance">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="/static/fonts.css?v=1">
-  <link rel="stylesheet" href="/static/app.css?v=64">
-  <link rel="stylesheet" href="/static/motion.css?v=6">
+  <link rel="stylesheet" href="/static/app.css?v=65">
+  <link rel="stylesheet" href="/static/motion.css?v=7">
 </head>
 <body class="guest">
 <a class="skip-link" href="#main">Salta al contenuto</a>

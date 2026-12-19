@@ -331,8 +331,11 @@
 /* Cambio schermata: slide+fade breve (250-320 ms), come da MASTER.
    Il View Transition API fa il lavoro sporco dove esiste; altrove
    l'entrata è un semplice fade del contenuto. */
+/* Disattivata: la transizione cross-document del browser generava
+   InvalidStateError in navigazioni rapide (rumore in console e E2E
+   instabile). Restano le transizioni interne alle pagine. */
 @view-transition {
-  navigation: auto;
+  navigation: none;
 }
 
 ::view-transition-old(root) {
