@@ -64,6 +64,7 @@ from .auth import (
     get_user_by_email,
     hash_password,
     hash_recovery_code,
+    password_error,
     verify_password,
     verify_recovery_code,
 )
@@ -728,13 +729,14 @@ def register(
 ):
     guard_register(db, request)
     email = email.strip().lower()
-    if len(password) < 6:
+    pwd_error = password_error(password)
+    if pwd_error:
         return templates.TemplateResponse(
             request,
             "register.html",
             {
                 "request": request,
-                "error": "La password deve avere almeno 6 caratteri.",
+                "error": pwd_error,
                 "next": next_url,
             },
             status_code=400,
@@ -935,8 +937,9 @@ def recover_password(
             status_code=status_code,
         )
 
-    if len(password) < 6:
-        return render_error("La nuova password deve avere almeno 6 caratteri.")
+    pwd_error = password_error(password)
+    if pwd_error:
+        return render_error(pwd_error)
 
     user = get_user_by_email(db, email)
     matched: RecoveryCode | None = None
@@ -1085,8 +1088,9 @@ def reset_password(
             status_code=400,
         )
 
-    if len(password) < 6:
-        return render_error("La nuova password deve avere almeno 6 caratteri.")
+    pwd_error = password_error(password)
+    if pwd_error:
+        return render_error(pwd_error)
     row = consume_token(db, token, "recover")
     if row is None:
         return render_error("Il link non è valido, è scaduto o è già stato usato.")
@@ -2235,11 +2239,9 @@ def account_password(
         return RedirectResponse(
             "/account?err=Password+attuale+errata", status_code=303
         )
-    if len(new) < 6:
-        return RedirectResponse(
-            "/account?err=La+nuova+password+deve+avere+almeno+6+caratteri",
-            status_code=303,
-        )
+    pwd_error = password_error(new)
+    if pwd_error:
+        return RedirectResponse(f"/account?err={quote(pwd_error)}", status_code=303)
     user.password_hash = hash_password(new)
     user.session_version += 1
     db.commit()

@@ -77,6 +77,28 @@ def verify_password(password: str, hashed: str) -> bool:
     return _check(password.encode(), stored) or _check(_bcrypt_input(password), stored)
 
 
+MIN_PASSWORD_LENGTH = 8
+
+# Le password più usate al mondo: bcrypt non basta se la password è "password".
+_COMMON_PASSWORDS = frozenset({
+    "12345678", "123456789", "1234567890", "password", "password1",
+    "qwerty123", "abc12345", "iloveyou", "admin123", "letmein1",
+    "welcome1", "monkey123", "dragon123", "football", "baseball",
+    "sunshine", "princess", "superman", "password123", "qwertyuiop",
+})
+
+
+def password_error(password: str) -> str | None:
+    """Regola unica per sito e app: None se va bene, altrimenti il motivo."""
+    if len(password) < MIN_PASSWORD_LENGTH:
+        return f"La password deve avere almeno {MIN_PASSWORD_LENGTH} caratteri."
+    if password.lower() in _COMMON_PASSWORDS:
+        return "Questa password è troppo comune: scegline una diversa."
+    if len(set(password)) == 1:
+        return "La password non può essere un solo carattere ripetuto."
+    return None
+
+
 def create_session_token(user_id: int, session_version: int = 0) -> str:
     """Crea il cookie di sessione per un utente.
 
