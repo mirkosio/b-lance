@@ -55,7 +55,7 @@
   <link rel="preload" href="/static/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/static/fonts/fraunces-400-600-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/static/fonts.css?v=1">
-  <link rel="stylesheet" href="/static/app.css?v=63">
+  <link rel="stylesheet" href="/static/app.css?v=64">
   <link rel="stylesheet" href="/static/motion.css?v=6">
 </head>
 <body class="{% block body_class %}{% if user %}authed{% else %}guest{% endif %}{% endblock %}">
@@ -711,12 +711,12 @@
 {# React/GSAP/Lenis servono solo alle pagine editoriali: l'area applicativa
    resta leggera e non esegue animazioni che non usa. #}
 {% if 'site-v2' in self.body_class() %}
-<link rel="stylesheet" href="/static/build/blance.css?v=58">
-<script type="module" src="/static/build/blance.js?v=58"></script>
+<link rel="stylesheet" href="/static/build/blance.css?v=59">
+<script type="module" src="/static/build/blance.js?v=59"></script>
 {% endif %}
 {% if request.url.path not in ('/demo', '/cashier-link') %}
 <div class="consent-bar" id="consent-bar" hidden role="region" aria-label="Preferenze statistiche">
-  <p>Puoi accettare statistiche d'uso anonime: contiamo solo quante persone usano il sito. Nessun cookie di tracciamento, nessun dato personale.</p>
+  <p>Statistiche d'uso anonime: contiamo solo quante persone usano il sito. Nessun cookie di tracciamento, nessun dato personale.</p>
   <div class="row">
     <button class="btn sm" id="consent-yes" type="button">Accetta</button>
     <button class="btn sm ghost" id="consent-no" type="button">No, grazie</button>

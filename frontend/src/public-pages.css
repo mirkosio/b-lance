@@ -706,7 +706,7 @@ body.site-v2 .info-link-card:hover {
 body.site-v2 .info-link-num {
   display: block;
   margin-bottom: 24px;
-  color: var(--s-sage);
+  color: var(--s-sage-light);
   font-family: ui-monospace, "SF Mono", Menlo, monospace;
   font-size: 12px;
   letter-spacing: 0.1em;
