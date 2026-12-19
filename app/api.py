@@ -297,6 +297,10 @@ def api_register(data: RegisterIn, request: Request, db: Session = Depends(get_d
         raise HTTPException(400, detail=pwd_error)
     if not data.name.strip():
         raise HTTPException(400, detail="Il nome non può essere vuoto")
+    if len(data.name.strip()) > 60:
+        raise HTTPException(400, detail="Il nome non può superare 60 caratteri")
+    if len(email) > 254:
+        raise HTTPException(400, detail="Email troppo lunga")
     if get_user_by_email(db, email):
         raise HTTPException(400, detail="Esiste già un account con questa email.")
     palette = ["#5F8D6E", "#47684F", "#3B7A52", "#9DC3AA", "#2F6B45", "#5C6B60"]
@@ -1477,6 +1481,8 @@ def _prepare_expense(db: Session, group: Group, data: ExpenseIn) -> dict:
     description = data.description.strip()
     if not description:
         raise MoneyError("scrivi cosa hai pagato")
+    if len(description) > 200:
+        raise MoneyError("descrizione troppo lunga (massimo 200 caratteri)")
     category = clean_category(data.category)
     return {
         "description": description,
