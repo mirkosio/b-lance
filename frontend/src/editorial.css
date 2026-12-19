@@ -55,14 +55,14 @@ body.site-v2 .topbar.publicnav.is-scrolled {
   backdrop-filter: blur(10px);
 }
 body.site-v2 .topbar.publicnav .brand-badge { filter: none; }
-body.site-v2 .public-links a { color: rgba(243, 238, 225, 0.62); }
+body.site-v2 .public-links a { color: var(--s-cream); }
 body.site-v2 .public-links a:hover { color: var(--s-cream); border-color: var(--s-sage-light); }
 body.site-v2 .public-links a.active {
   color: var(--s-cream);
   border-bottom-color: var(--s-sage-light);
 }
 body.site-v2 .topbar .icon-btn { color: var(--s-cream); }
-body.site-v2 .topbar .icon-btn:hover { background: rgba(243, 238, 225, 0.1); }
+body.site-v2 .topbar .icon-btn:hover { background: color-mix(in srgb, var(--s-cream) 10%, transparent); }
 body.site-v2 .topbar.publicnav .btn.sm {
   background: linear-gradient(135deg, var(--s-sage-strong), var(--s-sage));
   border-color: var(--s-sage-strong);
@@ -71,11 +71,11 @@ body.site-v2 .topbar.publicnav .btn.sm {
 }
 body.site-v2 .topbar.publicnav .btn.sm.ghost {
   background: transparent;
-  border-color: rgba(243, 238, 225, 0.36);
+  border-color: color-mix(in srgb, var(--s-cream) 36%, transparent);
   color: var(--s-cream);
 }
 body.site-v2 .topbar.publicnav .btn.sm.ghost:hover {
-  background: rgba(243, 238, 225, 0.1);
+  background: color-mix(in srgb, var(--s-cream) 10%, transparent);
   border-color: var(--s-cream);
 }
 
@@ -129,7 +129,7 @@ body.site-v2 .topbar.publicnav .btn.sm.ghost:hover {
 .s-rail a:hover, .s-rail a.is-current { opacity: 1; color: var(--s-sage); }
 .s-rail { transition: color 300ms ease, opacity 220ms ease; }
 .s-rail.is-hidden { opacity: 0; pointer-events: none; visibility: hidden; }
-.s-rail.is-inverse { color: rgba(243, 238, 225, 0.5); }
+.s-rail.is-inverse { color: var(--s-muted); }
 .s-rail.is-inverse a.is-current { color: var(--s-sage-light); }
 .s-rail.is-inverse a:hover { color: var(--s-cream); }
 @media (min-width: 1420px) {
@@ -156,7 +156,7 @@ body.site-v2 .topbar.publicnav .btn.sm.ghost:hover {
   z-index: -1;
   pointer-events: none;
   background-image:
-    linear-gradient(90deg, rgba(243, 238, 225, 0.05) 1px, transparent 1px);
+    linear-gradient(90deg, color-mix(in srgb, var(--s-cream) 5%, transparent) 1px, transparent 1px);
   background-size: calc(100% / 6) 100%;
   mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.9), transparent 78%);
 }
@@ -175,7 +175,7 @@ body.site-v2 .topbar.publicnav .btn.sm.ghost:hover {
   bottom: 0;
   left: 50%;
   width: 1px;
-  background: rgba(243, 238, 225, 0.06);
+  background: color-mix(in srgb, var(--s-cream) 6%, transparent);
   pointer-events: none;
 }
 .s-cover-aurora {
@@ -209,7 +209,7 @@ body.site-v2 .topbar.publicnav .btn.sm.ghost:hover {
   align-items: center;
   gap: 10px;
   margin: 0 0 26px;
-  color: rgba(243, 238, 225, 0.66);
+  color: var(--s-cream);
   font-family: ui-monospace, "SF Mono", Menlo, monospace;
   font-size: 12px;
   font-weight: 500;
@@ -230,7 +230,7 @@ body.site-v2 .topbar.publicnav .btn.sm.ghost:hover {
   width: 28px;
   height: 1px;
   margin-left: 2px;
-  background: rgba(243, 238, 225, 0.22);
+  background: color-mix(in srgb, var(--s-cream) 22%, transparent);
 }
 
 .s-display {
@@ -261,7 +261,7 @@ body.site-v2 .topbar.publicnav .btn.sm.ghost:hover {
 .s-lede {
   max-width: 46ch;
   margin: 0 0 28px;
-  color: rgba(243, 238, 225, 0.74);
+  color: var(--s-cream);
   font-size: 1.05rem;
   line-height: 1.65;
 }
@@ -297,30 +297,30 @@ body.site-v2 .topbar.publicnav .btn.sm.ghost:hover {
 .s-btn:active { transform: translateY(1px); }
 .s-btn-ghost {
   background: transparent;
-  border-color: rgba(243, 238, 225, 0.34);
+  border-color: color-mix(in srgb, var(--s-cream) 34%, transparent);
   color: var(--s-cream);
 }
 .s-btn-ghost:hover {
-  background: rgba(243, 238, 225, 0.1);
-  border-color: rgba(243, 238, 225, 0.75);
+  background: color-mix(in srgb, var(--s-cream) 10%, transparent);
+  border-color: var(--s-cream);
 }
 /* Inchiostro su salvia: 4,7:1 (il bianco era 3,8:1, sotto AA). */
 .s-btn-light { background: var(--s-sage); border-color: var(--s-sage); color: #111a15; }
 .s-btn-light:hover { background: #6d9d7c; border-color: #6d9d7c; }
 .s-btn-outline {
   background: transparent;
-  border-color: rgba(243, 238, 225, 0.34);
+  border-color: color-mix(in srgb, var(--s-cream) 34%, transparent);
   color: var(--s-cream);
 }
-.s-btn-outline:hover { background: rgba(243, 238, 225, 0.1); border-color: var(--s-cream); }
+.s-btn-outline:hover { background: color-mix(in srgb, var(--s-cream) 10%, transparent); border-color: var(--s-cream); }
 
 .s-note {
   margin: 22px 0 0;
-  color: rgba(243, 238, 225, 0.48);
+  color: var(--s-muted);
   font-size: 0.75rem;
   line-height: 1.6;
 }
-.s-note a { color: rgba(243, 238, 225, 0.8); text-underline-offset: 3px; }
+.s-note a { color: var(--s-cream); text-underline-offset: 3px; }
 .s-note a:hover { color: var(--s-cream); }
 
 /* scontrino */
@@ -474,7 +474,7 @@ body.site-v2 .topbar.publicnav .btn.sm.ghost:hover {
 
 .s-tilt-note {
   margin: 16px 0 0;
-  color: rgba(243, 238, 225, 0.4);
+  color: var(--s-muted);
   font-size: 0.75rem;
   line-height: 1.5;
   text-align: right;
@@ -583,7 +583,7 @@ body.site-v2 .topbar.publicnav .btn.sm.ghost:hover {
   font-variant-numeric: tabular-nums;
 }
 .s-fact span {
-  color: rgba(243, 238, 225, 0.56);
+  color: var(--s-muted);
   font-size: 0.75rem;
   line-height: 1.5;
 }
@@ -650,7 +650,7 @@ body.site-v2 .topbar.publicnav .btn.sm.ghost:hover {
   margin-left: 2px;
   background: var(--s-rule);
 }
-.s-index-light { color: rgba(243, 238, 225, 0.6); }
+.s-index-light { color: var(--s-cream); }
 .s-index-light::after { background: var(--s-rule-light); }
 .s-index-light b { color: var(--s-sage-light); }
 
@@ -837,7 +837,7 @@ body.site-v2 .topbar.publicnav .btn.sm.ghost:hover {
   background:
     radial-gradient(700px 420px at 88% 10%, rgba(95, 141, 110, 0.26), transparent 68%),
     var(--s-dark-grad);
-  border-top: 1px solid rgba(243, 238, 225, 0.1);
+  border-top: 1px solid color-mix(in srgb, var(--s-cream) 10%, transparent);
 }
 .s-app-grid {
   display: grid;
@@ -845,10 +845,10 @@ body.site-v2 .topbar.publicnav .btn.sm.ghost:hover {
   align-items: center;
   gap: clamp(30px, 5vw, 70px);
 }
-.s-app .s-body { color: rgba(243, 238, 225, 0.68); }
+.s-app .s-body { color: var(--s-cream); }
 .s-app-note {
   margin: 18px 0 0;
-  color: rgba(243, 238, 225, 0.4);
+  color: var(--s-muted);
   font-size: 0.75rem;
 }
 .s-phone {
@@ -856,9 +856,9 @@ body.site-v2 .topbar.publicnav .btn.sm.ghost:hover {
   margin: 0 auto;
   padding: 10px;
   background: #060a08;
-  border: 1px solid rgba(243, 238, 225, 0.16);
+  border: 1px solid color-mix(in srgb, var(--s-cream) 16%, transparent);
   border-radius: 30px;
-  box-shadow: 0 40px 80px rgba(0, 0, 0, 0.45), 0 0 0 8px rgba(243, 238, 225, 0.03);
+  box-shadow: 0 40px 80px rgba(0, 0, 0, 0.45), 0 0 0 8px color-mix(in srgb, var(--s-cream) 3%, transparent);
   transform: rotate(2deg);
 }
 .s-phone-bar { display: flex; gap: 5px; padding: 3px 7px 10px; }
@@ -866,18 +866,18 @@ body.site-v2 .topbar.publicnav .btn.sm.ghost:hover {
   width: 5px;
   height: 5px;
   border-radius: 99px;
-  background: rgba(243, 238, 225, 0.24);
+  background: color-mix(in srgb, var(--s-cream) 24%, transparent);
 }
 .s-phone-screen {
   padding: 18px;
   color: var(--s-cream);
   background: #101814;
-  border: 1px solid rgba(243, 238, 225, 0.1);
+  border: 1px solid color-mix(in srgb, var(--s-cream) 10%, transparent);
   border-radius: 22px;
 }
 .s-phone-kicker {
   display: block;
-  color: rgba(243, 238, 225, 0.5);
+  color: var(--s-muted);
   font-family: ui-monospace, "SF Mono", Menlo, monospace;
   font-size: 12px;
   letter-spacing: 0.1em;
@@ -894,7 +894,7 @@ body.site-v2 .topbar.publicnav .btn.sm.ghost:hover {
 .s-phone-label {
   display: block;
   margin-bottom: 18px;
-  color: rgba(243, 238, 225, 0.45);
+  color: var(--s-muted);
   font-size: 0.75rem;
 }
 .s-phone-row {
@@ -902,7 +902,7 @@ body.site-v2 .topbar.publicnav .btn.sm.ghost:hover {
   align-items: center;
   gap: 9px;
   padding: 10px 0;
-  border-top: 1px solid rgba(243, 238, 225, 0.1);
+  border-top: 1px solid color-mix(in srgb, var(--s-cream) 10%, transparent);
   font-size: 0.75rem;
 }
 .s-phone-row b {
@@ -939,7 +939,7 @@ body.site-v2 .topbar.publicnav .btn.sm.ghost:hover {
 .s-phone-cta:hover { background: rgba(95, 141, 110, 0.22); }
 .s-phone-hint {
   margin: 10px 0 0;
-  color: rgba(243, 238, 225, 0.4);
+  color: var(--s-muted);
   font-size: 0.75rem;
   text-align: center;
 }
@@ -1033,7 +1033,7 @@ body.site-v2 .topbar.publicnav .btn.sm.ghost:hover {
 }
 .s-final-row .s-body {
   margin: 0;
-  color: rgba(243, 238, 225, 0.62);
+  color: var(--s-cream);
   max-width: 40ch;
 }
 
@@ -1185,9 +1185,6 @@ html:not(.js-anim) .s-pin-hint { display: none; }
 /* Lenis gestisce lo scroll: il smooth nativo crea attrito e salti. */
 html.lenis, html.lenis body { scroll-behavior: auto !important; }
 
-/* Le pagine editoriali restano leggibili anche con il tema scuro di sistema:
-   il toggle non cambia la carta, quindi non deve essere visibile qui. */
-body.site-v2 [data-theme-toggle] { display: none; }
 body.site-v2 .btn.ghost,
 body.site-v2 .btn.sm.ghost {
   background: transparent;
@@ -1258,7 +1255,7 @@ body.site-v2 .consent-bar .btn.ghost:hover {
     align-items: center;
     min-height: 44px;
     padding: 0 10px;
-    color: rgba(243, 238, 225, 0.78);
+    color: var(--s-cream);
     font-size: 0.75rem;
     text-decoration: none;
   }
@@ -1382,3 +1379,74 @@ body.site-v2 .consent-bar :focus-visible { outline-color: var(--bl-focus-dark); 
 
 /* Le superfici dell'area applicativa sono definite in app.css: questo bundle
    serve solo alle pagine editoriali (site-v2). */
+
+/* ======================================================== INVERSIONE 2026
+   La landing è carta stampata: superfici chiare, inchiostro scuro, salvia come
+   accento. Lo scuro resta come "copertina" solo dove serve (sezione app, CTA
+   finale, footer, telefono). Le altre pagine pubbliche hanno già la loro
+   regola verificata; l'area app non è toccata. */
+:root[data-theme="light"] body.site-v2.landing {
+  --s-paper: #f3eee1;
+  --s-paper-2: #eae3d2;
+  --s-cream: #1b2a22;
+  --s-rule: rgba(27, 42, 34, 0.16);
+  --s-rule-light: rgba(27, 42, 34, 0.16);
+  --s-muted: rgba(27, 42, 34, 0.64);
+  --s-sage-light: #3b7a52;
+  --s-dark-grad: linear-gradient(155deg, #f6f1e4 0%, #efe8d8 55%, #f6f1e4 100%);
+  --s-dark-grad-2: linear-gradient(205deg, #f6f1e4 0%, #efe8d8 48%, #f6f1e4 100%);
+  --s-paper-grad: var(--s-dark-grad);
+}
+
+body.site-v2.landing .s-app,
+body.site-v2.landing .s-final,
+body.site-v2.landing .site-footer,
+body.site-v2.landing .s-phone {
+  --s-paper: #111a15;
+  --s-paper-2: #17231c;
+  --s-cream: #e9ede3;
+  --s-rule: rgba(233, 237, 227, 0.16);
+  --s-rule-light: rgba(243, 238, 225, 0.16);
+  --s-muted: #a9b9ad;
+  --s-sage-light: #a8c9b1;
+  --s-dark-grad: linear-gradient(155deg, #131512 0%, #1b1d18 55%, #131512 100%);
+  --s-dark-grad-2: linear-gradient(205deg, #131512 0%, #1b1d18 48%, #131512 100%);
+  --s-paper-grad: var(--s-dark-grad);
+}
+
+/* Landing su carta: nessun alone verde, lo scontrino resta l'oggetto. */
+:root[data-theme="light"] body.site-v2.landing .s-cover {
+  background: var(--s-dark-grad);
+}
+:root[data-theme="light"] body.site-v2.landing .s-receipt {
+  border-color: rgba(27, 42, 34, 0.24);
+  box-shadow:
+    10px 12px 0 -1px rgba(27, 42, 34, 0.12),
+    0 24px 50px rgba(27, 42, 34, 0.16);
+}
+
+/* Landing su carta: la topbar resta carta anche sopra le sezioni scure, e la
+   card dello step scuro torna una "copertina" con testo crema. */
+:root[data-theme="light"] body.site-v2.landing .topbar {
+  background: var(--s-paper);
+  border-bottom: 1px solid var(--s-rule);
+}
+body.site-v2.landing .s-panel:nth-child(2) {
+  --s-cream: #e9ede3;
+  --s-muted: #a9b9ad;
+  --s-rule: rgba(233, 237, 227, 0.16);
+  --s-sage: #a8c9b1;
+}
+
+/* La topbar della landing è carta anche da scrollata (la regola scura ha più
+   specificità), e il titolo della card scura deve seguire la sua "copertina". */
+:root[data-theme="light"] body.site-v2.landing .topbar.publicnav,
+body.site-v2.landing .topbar.publicnav.is-scrolled {
+  background: var(--s-paper);
+  border-bottom-color: var(--s-rule);
+  backdrop-filter: none;
+}
+body.site-v2.landing .s-panel:nth-child(2) {
+  --s-ink: #e9ede3;
+  --s-ink-2: #e9ede3;
+}
