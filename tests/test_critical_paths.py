@@ -372,13 +372,28 @@ def test_schema_meta_evita_il_setup_ripetuto(client: TestClient) -> None:
     """Con lo schema alla versione corrente init_db costa una sola SELECT."""
     from sqlalchemy import text
 
-    from app.database import SCHEMA_VERSION, init_db
+    from app.database import _schema_fingerprint, init_db
 
     with SessionLocal() as db:
-        assert db.execute(text('select version from schema_meta')).scalar() == SCHEMA_VERSION
+        assert db.execute(text('select fingerprint from schema_meta')).scalar() == _schema_fingerprint()
     init_db()  # seconda chiamata: nessun errore, nessuna riga duplicata
     with SessionLocal() as db:
         assert db.execute(text('select count(*) from schema_meta')).scalar() == 1
+
+
+def test_schema_si_riallinea_alle_colonne_mancanti() -> None:
+    """Un DB esistente senza le colonne del modello viene completato da solo."""
+    from sqlalchemy import inspect, text
+
+    from app.database import Base, engine, init_db
+
+    Base.metadata.drop_all(bind=engine)
+    with engine.begin() as conn:
+        conn.execute(text('DROP TABLE IF EXISTS schema_meta'))
+        conn.execute(text('CREATE TABLE users (id INTEGER PRIMARY KEY, email VARCHAR(255))'))
+    init_db()
+    columns = {c['name'] for c in inspect(engine).get_columns('users')}
+    assert {'name', 'password_hash', 'color', 'handle', 'session_version', 'created_at'} <= columns
 
 
 def test_cambi_non_bloccano_la_richiesta(monkeypatch: pytest.MonkeyPatch) -> None:

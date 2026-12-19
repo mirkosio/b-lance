@@ -182,22 +182,69 @@ def _migrate() -> None:
             conn.execute(text("ALTER TABLE groups ADD COLUMN updated_by INTEGER"))
 
 
-# Versione dello schema applicata da _migrate(). Da incrementare quando si
-# aggiunge una nuova migrazione: il guard evita di rifare create_all + ispezioni
-# delle colonne a ogni cold start (su Neon erano secondi di latenza).
-SCHEMA_VERSION = 1
+# Impronta dello schema calcolata dai modelli: nessuna versione da ricordare a
+# mano. Se cambia anche una sola colonna, il guard si invalida e il setup
+# completo riesegue una volta sola. Il guard evita comunque create_all +
+# ispezioni a ogni cold start (su Neon erano secondi di latenza).
+def _schema_fingerprint() -> str:
+    import hashlib
+
+    parts = [
+        f"{table.name}[{','.join(f'{c.name}:{c.type}' for c in table.columns)}]"
+        for table in Base.metadata.sorted_tables
+    ]
+    return hashlib.sha256("|".join(parts).encode()).hexdigest()[:24]
 
 
 def _schema_is_current() -> bool:
-    """Una sola query quando lo schema è già alla versione attesa."""
+    """Una sola query quando lo schema è già quello dei modelli."""
     from sqlalchemy import text
 
     try:
         with engine.connect() as conn:
-            value = conn.execute(text("SELECT version FROM schema_meta LIMIT 1")).scalar()
-        return value == SCHEMA_VERSION
+            value = conn.execute(text("SELECT fingerprint FROM schema_meta LIMIT 1")).scalar()
+        return value == _schema_fingerprint()
     except Exception:
         return False
+
+
+def _sync_missing_columns() -> None:
+    """Aggiunge al DB esistente le colonne presenti nei modelli.
+
+    `create_all` non modifica le tabelle già create: senza questo passaggio un
+    campo nuovo nel modello esiste solo sui database nuovi e in produzione
+    ogni query che lo tocca fallisce. Le righe esistenti ricevono un valore di
+    partenza innocuo.
+    """
+    from sqlalchemy import String, Text, inspect, text
+
+    inspector = inspect(engine)
+    tables = set(inspector.get_table_names())
+    for table in Base.metadata.sorted_tables:
+        if table.name not in tables:
+            continue
+        present = {column["name"] for column in inspector.get_columns(table.name)}
+        for column in table.columns:
+            if column.name in present:
+                continue
+            ddl = (
+                f'ALTER TABLE "{table.name}" ADD COLUMN "{column.name}" '
+                f"{column.type.compile(engine.dialect)}"
+            )
+            if not column.nullable:
+                if column.server_default is not None:
+                    literal = str(column.server_default.arg)
+                    if isinstance(column.type, (String, Text)):
+                        literal = "'" + literal.replace("'", "''") + "'"
+                elif isinstance(column.type, (String, Text)):
+                    literal = "''"
+                elif "DATE" in str(column.type).upper() or "TIME" in str(column.type).upper():
+                    literal = "CURRENT_TIMESTAMP"
+                else:
+                    literal = "0"
+                ddl += f" NOT NULL DEFAULT {literal}"
+            with engine.begin() as conn:
+                conn.execute(text(ddl))
 
 
 def init_db(retries: int = 5, delay: float = 2.0) -> None:
@@ -218,16 +265,15 @@ def init_db(retries: int = 5, delay: float = 2.0) -> None:
                 return
             Base.metadata.create_all(bind=engine)
             _migrate()
+            _sync_missing_columns()
             from sqlalchemy import text
 
             with engine.begin() as conn:
+                conn.execute(text("DROP TABLE IF EXISTS schema_meta"))
+                conn.execute(text("CREATE TABLE schema_meta (fingerprint TEXT NOT NULL)"))
                 conn.execute(
-                    text("CREATE TABLE IF NOT EXISTS schema_meta (version INTEGER NOT NULL)")
-                )
-                conn.execute(text("DELETE FROM schema_meta"))
-                conn.execute(
-                    text("INSERT INTO schema_meta (version) VALUES (:v)"),
-                    {"v": SCHEMA_VERSION},
+                    text("INSERT INTO schema_meta (fingerprint) VALUES (:v)"),
+                    {"v": _schema_fingerprint()},
                 )
             return
         except Exception as exc:  # db non ancora pronto: aspetto e riprovo
