@@ -166,7 +166,7 @@ def _is_https(request: Request) -> bool:
 APP_VERSION = "1.9.7"
 # Una sola versione per gli asset statici: si bumpa qui e cambia ovunque
 # (layout e pagina condivisa), così non può più derivare tra i due file.
-ASSET_VERSION = "68"
+ASSET_VERSION = "78"
 templates.env.globals["asset_version"] = ASSET_VERSION
 logger = logging.getLogger("b-lance")
 

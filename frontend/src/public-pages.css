@@ -1300,8 +1300,8 @@ body.site-v2 .demo-footnote {
    La testata resta la "copertina" scura; il corpo è carta stampata. Si rimappa
    il significato dei token, non ogni regola: chi usava --s-cream per il testo
    ora scrive inchiostro su carta. */
-body.site-v2.info-page,
-body.site-v2.about-page {
+:root[data-theme="light"] body.site-v2.info-page,
+:root[data-theme="light"] body.site-v2.about-page {
   --s-paper-grad: #f3eee1;
   --s-sage-light: #3b7a52;
   --s-cream: #1b2a22;
@@ -1312,8 +1312,8 @@ body.site-v2.about-page {
   background: #f3eee1;
   color: #1b2a22;
 }
-body.site-v2.info-page .info-hero,
-body.site-v2.about-page .about-masthead {
+:root[data-theme="light"] body.site-v2.info-page .info-hero,
+:root[data-theme="light"] body.site-v2.about-page .about-masthead {
   --s-sage-light: #9dc3aa;
   --s-cream: #e9ede3;
   --s-ink: #111a15;
