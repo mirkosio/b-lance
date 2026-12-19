@@ -912,7 +912,7 @@ body.site-v2 .auth-card input {
   min-height: 46px;
   padding: 8px 2px;
   border: 0;
-  border-bottom: 1px solid rgba(233, 237, 227, 0.28);
+  border-bottom: 1px solid var(--s-rule);
   border-radius: 0;
   background: transparent;
   color: var(--s-cream);
@@ -928,7 +928,7 @@ body.site-v2 .auth-card input:focus {
   border-bottom-color: transparent;
 }
 body.site-v2 .demo-form input::placeholder,
-body.site-v2 .auth-card input::placeholder { color: rgba(233, 237, 227, 0.38); }
+body.site-v2 .auth-card input::placeholder { color: var(--s-muted); }
 body.site-v2 .demo-hint {
   margin: 14px 0 16px;
   color: var(--s-muted);
@@ -1322,4 +1322,27 @@ body.site-v2 .demo-footnote {
   --s-rule-light: rgba(233, 237, 227, 0.16);
   background: var(--s-dark-grad);
   color: var(--s-cream);
+}
+
+/* Tema chiaro anche per l'accesso: la testata resta copertina scura, il
+   pannello col modulo passa su carta. */
+:root[data-theme="light"] body.site-v2.auth-page {
+  --s-cream: #1b2a22;
+  --s-rule: rgba(27, 42, 34, 0.16);
+  --s-rule-light: rgba(27, 42, 34, 0.16);
+  --s-muted: rgba(27, 42, 34, 0.64);
+  --s-sage-light: #3b7a52;
+  --s-dark-grad: linear-gradient(155deg, #f6f1e4 0%, #efe8d8 55%, #f6f1e4 100%);
+  --s-dark-grad-2: linear-gradient(205deg, #f6f1e4 0%, #efe8d8 48%, #f6f1e4 100%);
+  --s-paper-grad: var(--s-dark-grad);
+}
+:root[data-theme="light"] body.site-v2.auth-page .auth-aside {
+  --s-cream: #e9ede3;
+  --s-rule: rgba(233, 237, 227, 0.16);
+  --s-rule-light: rgba(243, 238, 225, 0.16);
+  --s-muted: #a9b9ad;
+  --s-sage-light: #a8c9b1;
+  --s-dark-grad: linear-gradient(155deg, #131512 0%, #1b1d18 55%, #131512 100%);
+  --s-dark-grad-2: linear-gradient(205deg, #131512 0%, #1b1d18 48%, #131512 100%);
+  --s-paper-grad: var(--s-dark-grad);
 }
