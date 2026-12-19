@@ -165,7 +165,7 @@ def test_foreign_currency_expense_converts(client):
     code = re.search(r"/join/([A-Z0-9]+)", page).group(1)
     client.post("/logout")
     _reg(client, "Luca", "l@x.com")
-    client.get(f"/join/{code}")
+    client.post(f"/join/{code}")
 
     # Marco paga 1000 THB diviso in 2 -> ognuno 500 THB = ~13.70 EUR
     r = client.post(
@@ -222,7 +222,7 @@ def test_exact_split_e2e(client):
     code = re.search(r"/join/([A-Z0-9]+)", page).group(1)
     client.post("/logout")
     _reg(client, "Luca", "l@x.com")
-    client.get(f"/join/{code}")
+    client.post(f"/join/{code}")
 
     # 30 totali: Marco 20, Luca 10 (non equo)
     r = client.post(
@@ -248,7 +248,7 @@ def test_exact_split_wrong_sum_rejected(client):
     code = re.search(r"/join/([A-Z0-9]+)", page).group(1)
     client.post("/logout")
     _reg(client, "Luca", "l@x.com")
-    client.get(f"/join/{code}")
+    client.post(f"/join/{code}")
 
     r = client.post(
         f"/groups/{gid}/expenses",
@@ -268,7 +268,7 @@ def test_percent_split_e2e(client):
     code = re.search(r"/join/([A-Z0-9]+)", page).group(1)
     client.post("/logout")
     _reg(client, "Luca", "l@x.com")
-    client.get(f"/join/{code}")
+    client.post(f"/join/{code}")
 
     # 50/50 su 30 -> 15 a testa
     r = client.post(

@@ -201,7 +201,7 @@ def test_pagamento_web_registra_chi_lo_ha_fatto(client: TestClient) -> None:
         data={"name": "Luca", "email": "luca@example.com", "password": "secret123"},
         follow_redirects=False,
     )
-    client.get(f"/join/{code}")
+    client.post(f"/join/{code}")
     client.post("/logout", follow_redirects=False)
     client.post(
         "/login",

@@ -30,7 +30,7 @@ def _group_with_two_members(client: TestClient) -> int:
     code = re.search(r"/join/([A-Z0-9]+)", page).group(1)
     client.post("/logout")
     _register(client, "Luca", "luca@example.com")
-    client.get(f"/join/{code}")
+    client.post(f"/join/{code}")
     client.post(
         f"/groups/{group_id}/expenses",
         data={

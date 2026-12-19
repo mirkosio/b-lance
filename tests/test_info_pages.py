@@ -167,7 +167,7 @@ def test_transfer_offers_copy_without_bank_details(client: TestClient) -> None:
         data={"name": "Sara", "email": "sara@example.com", "password": "secret123"},
         follow_redirects=False,
     )
-    client.get(f"/join/{code}")
+    client.post(f"/join/{code}")
 
     # Sara paga 30: Marco e Sara devono 15 a testa, quindi nasce un bonifico.
     r = client.post(

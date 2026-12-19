@@ -54,7 +54,7 @@ def test_salvataggio_web_e_pulsante_nel_gruppo(client: TestClient) -> None:
         data={"name": "Luca", "email": "luca@example.com", "password": "secret123"},
         follow_redirects=False,
     )
-    client.get(f"/join/{code}")
+    client.post(f"/join/{code}")
     client.post(
         f"/groups/{gid}/expenses",
         data={

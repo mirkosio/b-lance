@@ -96,9 +96,9 @@ def _three_members(client: TestClient) -> int:
     code = re.search(r"/join/([A-Z0-9]+)", client.get(f"/groups/{group_id}").text).group(1)
 
     _as(client, "Luca", "luca@example.com")
-    client.get(f"/join/{code}")
+    client.post(f"/join/{code}")
     _as(client, "Anna", "anna@example.com")
-    client.get(f"/join/{code}")
+    client.post(f"/join/{code}")
     _as(client, "Marco", "marco@example.com")
     return group_id
 
