@@ -664,16 +664,17 @@ body.site-v2 .about-index-head > span:last-child {
    nota finale scura. Niente righe zebrate a ogni pari. */
 body.site-v2 .about-index .grid.cols-2 {
   display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
+  /* 4 colonne invece di 12: con gli span su una griglia a 12 tracce alcune
+     colonne collassavano a 0 px (card da 46 px). Qui ogni riga somma 4. */
+  grid-template-columns: repeat(4, 1fr);
   gap: 14px;
 }
-body.site-v2 .about-index .info-link-card:nth-child(1) { grid-column: span 7; }
-body.site-v2 .about-index .info-link-card:nth-child(2) { grid-column: span 5; }
-body.site-v2 .about-index .info-link-card:nth-child(n+3):nth-child(-n+6) { grid-column: span 4; }
-body.site-v2 .about-index .info-link-card:nth-child(6) { grid-column: span 5; }
-body.site-v2 .about-index .info-link-card:nth-child(7) { grid-column: span 7; background: var(--s-ink-2); }
+body.site-v2 .about-index .info-link-card:nth-child(1),
+body.site-v2 .about-index .info-link-card:nth-child(2) { grid-column: span 2; }
+body.site-v2 .about-index .info-link-card:nth-child(n+3):nth-child(-n+6) { grid-column: span 1; }
+body.site-v2 .about-index .info-link-card:nth-child(7) { grid-column: span 2; background: var(--s-ink-2); }
 body.site-v2 .about-index .info-link-card:nth-child(8) {
-  grid-column: span 12;
+  grid-column: span 4;
   background: var(--s-dark-grad);
   color: var(--s-cream);
   border-color: transparent;
@@ -1145,7 +1146,7 @@ body.site-v2 .auth-card .muted.small a { color: var(--s-cream); border-bottom: 1
 
 @media (max-width: 1060px) {
   body.site-v2 .about-index .grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  body.site-v2 .about-index .info-link-card { grid-column: auto; }
+  body.site-v2 .about-index .grid.cols-2 .info-link-card { grid-column: auto; }
   body.site-v2 .info-content { grid-template-columns: minmax(0, 1fr) 220px; gap: 34px; }
 }
 
@@ -1293,4 +1294,32 @@ body.site-v2 .about-source,
 body.site-v2 .demo-grid,
 body.site-v2 .demo-footnote {
   background: var(--s-paper-grad);
+}
+
+/* ---------------------------------------------------- pagine di lettura su carta
+   La testata resta la "copertina" scura; il corpo è carta stampata. Si rimappa
+   il significato dei token, non ogni regola: chi usava --s-cream per il testo
+   ora scrive inchiostro su carta. */
+body.site-v2.info-page,
+body.site-v2.about-page {
+  --s-paper-grad: #f3eee1;
+  --s-sage-light: #3b7a52;
+  --s-cream: #1b2a22;
+  --s-ink: #f3eee1;
+  --s-muted: rgba(27, 42, 34, 0.64);
+  --s-rule: rgba(27, 42, 34, 0.16);
+  --s-rule-light: rgba(27, 42, 34, 0.16);
+  background: #f3eee1;
+  color: #1b2a22;
+}
+body.site-v2.info-page .info-hero,
+body.site-v2.about-page .about-masthead {
+  --s-sage-light: #9dc3aa;
+  --s-cream: #e9ede3;
+  --s-ink: #111a15;
+  --s-muted: rgba(233, 237, 227, 0.6);
+  --s-rule: rgba(233, 237, 227, 0.16);
+  --s-rule-light: rgba(233, 237, 227, 0.16);
+  background: var(--s-dark-grad);
+  color: var(--s-cream);
 }

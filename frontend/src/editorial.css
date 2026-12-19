@@ -427,7 +427,7 @@ body.site-v2 .topbar.publicnav .btn.sm.ghost:hover {
 .s-receipt-share.is-updated strong { animation: s-flash 420ms ease; }
 @keyframes s-flash {
   0% { color: var(--s-sage); }
-  100% { color: var(--s-cream); }
+  100% { color: var(--receipt-ink, var(--s-cream)); }
 }
 .s-receipt-foot {
   display: flex;
@@ -447,6 +447,31 @@ body.site-v2 .topbar.publicnav .btn.sm.ghost:hover {
   background: repeating-linear-gradient(90deg, var(--s-ink) 0 2px, transparent 2px 4px, var(--s-ink) 4px 5px, transparent 5px 8px);
   opacity: 0.5;
 }
+/* Lo scontrino è il momento "materiale": carta chiara, l'unico elemento
+   luminoso della pagina, mentre il resto resta inchiostro. */
+.s-receipt {
+  --receipt-paper: #f2eddf;
+  --receipt-ink: #1b2a22;
+  --receipt-muted: rgba(27, 42, 34, 0.62);
+  --receipt-rule: rgba(27, 42, 34, 0.16);
+  background: var(--receipt-paper);
+  color: var(--receipt-ink);
+  border-color: rgba(27, 42, 34, 0.12);
+}
+.s-receipt::after {
+  background:
+    linear-gradient(-45deg, var(--receipt-paper) 5px, transparent 0) 0 0 / 10px 10px repeat-x,
+    linear-gradient(45deg, var(--receipt-paper) 5px, transparent 0) 0 0 / 10px 10px repeat-x;
+}
+.s-receipt-head { border-bottom-color: var(--receipt-rule); }
+.s-receipt-meta,
+.s-receipt-sub,
+.s-receipt-foot,
+.s-receipt-rows dt { color: var(--receipt-muted); }
+.s-receipt-rule { background: var(--receipt-rule); }
+.s-receipt-share { border-bottom-color: var(--receipt-rule); }
+.s-receipt .s-barcode { opacity: 0.65; }
+
 .s-tilt-note {
   margin: 16px 0 0;
   color: rgba(243, 238, 225, 0.4);
@@ -1026,7 +1051,32 @@ body.site-v2 .topbar.publicnav .btn.sm.ghost:hover {
   .s-cover-art { justify-content: flex-start; min-width: 0; }
   .s-tilt { width: 100%; max-width: 360px; }
   .s-receipt { width: 100%; }
-  .s-tilt-note { text-align: left; }
+  /* Lo scontrino è il momento "materiale": carta chiara, l'unico elemento
+   luminoso della pagina, mentre il resto resta inchiostro. */
+.s-receipt {
+  --receipt-paper: #f2eddf;
+  --receipt-ink: #1b2a22;
+  --receipt-muted: rgba(27, 42, 34, 0.62);
+  --receipt-rule: rgba(27, 42, 34, 0.16);
+  background: var(--receipt-paper);
+  color: var(--receipt-ink);
+  border-color: rgba(27, 42, 34, 0.12);
+}
+.s-receipt::after {
+  background:
+    linear-gradient(-45deg, var(--receipt-paper) 5px, transparent 0) 0 0 / 10px 10px repeat-x,
+    linear-gradient(45deg, var(--receipt-paper) 5px, transparent 0) 0 0 / 10px 10px repeat-x;
+}
+.s-receipt-head { border-bottom-color: var(--receipt-rule); }
+.s-receipt-meta,
+.s-receipt-sub,
+.s-receipt-foot,
+.s-receipt-rows dt { color: var(--receipt-muted); }
+.s-receipt-rule { background: var(--receipt-rule); }
+.s-receipt-share { border-bottom-color: var(--receipt-rule); }
+.s-receipt .s-barcode { opacity: 0.65; }
+
+.s-tilt-note { text-align: left; }
   .s-hpin { min-height: 0; display: block; overflow: visible; }
   .s-track {
     display: grid;
