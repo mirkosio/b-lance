@@ -51,7 +51,7 @@ const FEATURES = [
     icon: 'i-swap',
     tag: 'Giroconti',
     title: 'Meno bonifici',
-    text: 'Ti diciamo chi paga chi con il numero più basso di trasferimenti possibile.',
+    text: 'Chi paga chi, senza giri inutili: il giro più corto che troviamo per chiudere i conti.',
   },
   {
     icon: 'i-calendar',
