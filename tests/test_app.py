@@ -87,10 +87,10 @@ def test_even_split_balances(client: TestClient) -> None:
     code = re.search(r"/join/([A-Z0-9]+)", page).group(1)
     client.post("/logout")
     _register(client, "Luca", "luca@example.com")
-    client.get(f"/join/{code}")
+    client.post(f"/join/{code}")
     client.post("/logout")
     _register(client, "Anna", "anna@example.com")
-    client.get(f"/join/{code}")
+    client.post(f"/join/{code}")
 
     # Marco (creator, user_id 1) paga 30 diviso in 3.
     r = client.post(
@@ -122,10 +122,10 @@ def test_partial_payment_lowers_balance(client: TestClient) -> None:
     code = re.search(r"/join/([A-Z0-9]+)", page).group(1)
     client.post("/logout")
     _register(client, "Luca", "luca@example.com")
-    client.get(f"/join/{code}")
+    client.post(f"/join/{code}")
     client.post("/logout")
     _register(client, "Anna", "anna@example.com")
-    client.get(f"/join/{code}")
+    client.post(f"/join/{code}")
 
     # Marco paga 30 per 3 -> Luca -10, Anna -10.
     client.post(
@@ -163,7 +163,7 @@ def test_void_expense_reverses_balance(client: TestClient) -> None:
     code = re.search(r"/join/([A-Z0-9]+)", page).group(1)
     client.post("/logout")
     _register(client, "Luca", "luca@example.com")
-    client.get(f"/join/{code}")
+    client.post(f"/join/{code}")
 
     client.post(
         f"/groups/{group_id}/expenses",
@@ -201,7 +201,7 @@ def test_uneven_split_exact(client: TestClient) -> None:
     code = re.search(r"/join/([A-Z0-9]+)", page).group(1)
     client.post("/logout")
     _register(client, "Luca", "luca@example.com")
-    client.get(f"/join/{code}")
+    client.post(f"/join/{code}")
 
     r = client.post(
         f"/groups/{group_id}/expenses",
@@ -257,7 +257,7 @@ def test_void_payment_keeps_history_and_reverses_balance(client: TestClient) -> 
     code = re.search(r"/join/([A-Z0-9]+)", page).group(1)
     client.post("/logout")
     _register(client, "Luca", "luca@example.com")
-    client.get(f"/join/{code}")
+    client.post(f"/join/{code}")
 
     client.post(
         f"/groups/{group_id}/expenses",

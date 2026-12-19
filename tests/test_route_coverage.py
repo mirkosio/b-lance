@@ -89,7 +89,7 @@ def test_invite_regeneration_rotates_code_and_needs_members_manage(
 
     # Un membro semplice (senza members_manage) riceve 403.
     _as(client, "Luca", "luca@example.com")
-    assert client.get(f"/join/{old_code}", follow_redirects=False).status_code == 303
+    assert client.post(f"/join/{old_code}", follow_redirects=False).status_code == 303
     denied = client.post(f"/groups/{group_id}/invite", follow_redirects=False)
     assert denied.status_code == 403
 
@@ -105,7 +105,7 @@ def test_invite_regeneration_rotates_code_and_needs_members_manage(
     # Il vecchio codice non funziona più, il nuovo sì.
     _as(client, "Anna", "anna@example.com")
     assert client.get(f"/join/{old_code}", follow_redirects=False).status_code == 404
-    joined = client.get(f"/join/{new_code}", follow_redirects=False)
+    joined = client.post(f"/join/{new_code}", follow_redirects=False)
     assert joined.status_code == 303
     assert joined.headers["location"] == f"/groups/{group_id}"
     assert client.get(f"/groups/{group_id}").status_code == 200

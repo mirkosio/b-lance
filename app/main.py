@@ -2844,13 +2844,46 @@ def revoke_group_share(
 
 
 @app.get("/join/{code}")
-def join_by_code(
+def join_preview(
     code: str,
     request: Request,
     user: User = Depends(require_user),
     db: Session = Depends(get_db),
 ):
-    """Unisciti a un gruppo via codice/link condiviso."""
+    """Mostra la conferma dell'invito: un GET non deve mai scrivere.
+
+    Prima bastava aprire il link (o un suo prefetch) per essere aggiunti al
+    gruppo. Ora l'ingresso è un POST esplicito.
+    """
+    group = db.scalar(select(Group).where(Group.invite_code == code.strip().upper()))
+    if group is None:
+        raise HTTPException(status_code=404, detail="Codice non valido")
+    existing = db.scalar(
+        select(GroupMember).where(
+            GroupMember.group_id == group.id, GroupMember.user_id == user.id
+        )
+    )
+    if existing is not None:
+        return RedirectResponse(f"/groups/{group.id}", status_code=303)
+    return templates.TemplateResponse(
+        request,
+        "join_confirm.html",
+        {
+            "request": request,
+            "user": user,
+            "group": group,
+            "code": code.strip().upper(),
+        },
+    )
+
+
+@app.post("/join/{code}")
+def join_by_code(
+    code: str,
+    user: User = Depends(require_user),
+    db: Session = Depends(get_db),
+):
+    """Unisciti a un gruppo via codice/link condiviso (conferma esplicita)."""
     group = db.scalar(select(Group).where(Group.invite_code == code.strip().upper()))
     if group is None:
         raise HTTPException(status_code=404, detail="Codice non valido")

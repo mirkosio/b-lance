@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Entra in {{ group.name }} — b-lance{% endblock %}
+{% block body_class %}auth-page site-v2 {% if user %}authed{% else %}guest{% endif %}{% endblock %}
+{% block content %}
+<div class="auth-shell solo">
+  <section class="auth-panel">
+    <div class="card auth-card">
+      <div class="auth-brand">
+        <img class="brand-badge" src="/static/logo-mark.svg?v={{ asset_version }}" width="46" height="46" alt="b-lance">
+      </div>
+      <p class="auth-card-kicker">Invito</p>
+      <h1 class="auth-card-title">Entra in {{ group.name }}</h1>
+      <p class="muted small" style="margin-top:0">
+        Sei stato invitato a questo gruppo. Entrando vedrai spese, saldi e
+        bonifici insieme agli altri membri.
+      </p>
+      <form method="post" action="/join/{{ code }}">
+        <button class="btn block" type="submit">Entra nel gruppo</button>
+      </form>
+      <p class="muted small" style="margin-top:12px">
+        <a href="/">Non ora, torna alla home</a>
+      </p>
+    </div>
+  </section>
+</div>
+{% endblock %}

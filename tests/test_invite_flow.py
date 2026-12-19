@@ -83,8 +83,11 @@ def test_new_user_registers_from_link_and_joins(client: TestClient) -> None:
     assert r.status_code == 303, r.text
     assert r.headers["location"] == f"/join/{code}"
 
-    # Dal link entra nel gruppo.
-    r = client.get(f"/join/{code}", follow_redirects=False)
+    # Dal link vede la conferma (il GET non scrive) e poi entra col POST.
+    preview = client.get(f"/join/{code}")
+    assert preview.status_code == 200
+    assert "Entra nel gruppo" in preview.text
+    r = client.post(f"/join/{code}", follow_redirects=False)
     assert r.status_code == 303
     assert r.headers["location"] == f"/groups/{group_id}"
 
@@ -110,8 +113,9 @@ def test_existing_user_login_returns_to_group(client: TestClient) -> None:
     )
     assert r.status_code == 303
     assert r.headers["location"] == f"/join/{code}"
-    # Esegue il join e finisce sul gruppo.
-    r = client.get(f"/join/{code}", follow_redirects=False)
+    # Vede la conferma, poi entra e finisce sul gruppo.
+    assert client.get(f"/join/{code}").status_code == 200
+    r = client.post(f"/join/{code}", follow_redirects=False)
     assert r.headers["location"] == f"/groups/{group_id}"
 
 
@@ -140,3 +144,18 @@ def test_login_blocks_external_next(client: TestClient) -> None:
         follow_redirects=False,
     )
     assert r.headers["location"] == "/groups/7"
+
+
+def test_aprire_il_link_non_aggiunge_al_gruppo(client: TestClient) -> None:
+    """Un GET (anche prefetch/reload) non deve mai iscrivere: serve il POST."""
+    group_id, code = _group_with_code(client)
+    client.post("/logout", follow_redirects=False)
+    _register(client, "Anna", "anna@example.com")
+
+    preview = client.get(f"/join/{code}")
+    assert preview.status_code == 200
+    assert client.get(f"/groups/{group_id}").status_code == 404  # non ancora membro
+
+    joined = client.post(f"/join/{code}", follow_redirects=False)
+    assert joined.headers["location"] == f"/groups/{group_id}"
+    assert client.get(f"/groups/{group_id}").status_code == 200

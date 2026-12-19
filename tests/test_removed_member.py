@@ -46,7 +46,7 @@ def _setup(client: TestClient) -> tuple[int, TestClient]:
     db = SessionLocal()
     code = db.get(Group, group_id).invite_code
     db.close()
-    assert other.get(f"/join/{code}", follow_redirects=False).status_code in (200, 303)
+    assert other.post(f"/join/{code}", follow_redirects=False).status_code in (200, 303)
     return group_id, other
 
 

@@ -300,7 +300,7 @@ def test_void_payment_offers_immediate_undo(client: TestClient) -> None:
     ).group(1)
     client.post("/logout", follow_redirects=False)
     _register(client, "Sara", "sara@example.com")
-    assert client.get(f"/join/{code}", follow_redirects=False).status_code == 303
+    assert client.post(f"/join/{code}", follow_redirects=False).status_code == 303
 
     page = client.get(f"/groups/{group_id}").text
     marco = int(re.search(r'<option value="(\d+)"[^>]*>Marco', page).group(1))
