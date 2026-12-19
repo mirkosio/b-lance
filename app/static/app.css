@@ -1120,6 +1120,21 @@ body.landing footer { margin-left: 0; }
 .consent-bar[hidden] { display: none !important; }
 .consent-bar p { margin: 0 0 10px; font-size: 0.75rem; line-height: 1.5; }
 
+/* Su schermo largo il banner resta una riga sola: meno invadente. */
+@media (min-width: 720px) {
+  .consent-bar { display: flex; align-items: center; gap: 16px; padding: 10px 14px; }
+  .consent-bar p { margin: 0; flex: 1; }
+  .consent-bar .row {
+    margin: 0;
+    flex: none;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+  .consent-bar .row .btn { width: auto; flex: none; }
+}
+
 .wallet-row {
   display: grid;
   grid-template-columns: minmax(90px, 0.4fr) 1fr auto;
