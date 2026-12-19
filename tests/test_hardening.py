@@ -371,3 +371,14 @@ def test_limiti_di_lunghezza(client: TestClient) -> None:
         headers=headers,
     )
     assert bad.status_code == 400
+
+
+# ------------------------------------------------------------ asset versioni
+def test_versioni_asset_da_un_unico_punto() -> None:
+    """Nessun ?v= numerico scritto a mano nei template o nella pagina share."""
+    base = (ROOT / "app/templates/base.html").read_text()
+    assert not re.search(r"\?v=\d", base)
+    assert "asset_version" in base
+    main = (ROOT / "app/main.py").read_text()
+    assert "ASSET_VERSION" in main
+    assert not re.search(r"\?v=\d", main)

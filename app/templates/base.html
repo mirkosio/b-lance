@@ -39,8 +39,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="b-lance">
   <link rel="apple-touch-icon" sizes="180x180" href="/static/icons/apple-touch-icon-180.png">
-  <link rel="apple-touch-icon" sizes="192x192" href="/static/icons/icon-192.png?v=7">
-  <link rel="icon" type="image/png" sizes="64x64" href="/static/icons/favicon-64.png?v=7">
+  <link rel="apple-touch-icon" sizes="192x192" href="/static/icons/icon-192.png?v={{ asset_version }}">
+  <link rel="icon" type="image/png" sizes="64x64" href="/static/icons/favicon-64.png?v={{ asset_version }}">
   <meta name="description" content="{% block meta_description %}Dividi le spese con amici: weekend, gite, vacanze. Preciso al centesimo.{% endblock %}">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="b-lance">
@@ -54,9 +54,9 @@
 
   <link rel="preload" href="/static/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/static/fonts/fraunces-400-600-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/static/fonts.css?v=1">
-  <link rel="stylesheet" href="/static/app.css?v=65">
-  <link rel="stylesheet" href="/static/motion.css?v=7">
+  <link rel="stylesheet" href="/static/fonts.css?v={{ asset_version }}">
+  <link rel="stylesheet" href="/static/app.css?v={{ asset_version }}">
+  <link rel="stylesheet" href="/static/motion.css?v={{ asset_version }}">
 </head>
 <body class="{% block body_class %}{% if user %}authed{% else %}guest{% endif %}{% endblock %}">
 <a class="skip-link" href="#main">Salta al contenuto</a>
@@ -145,7 +145,7 @@
 <aside class="sidebar" id="sidebar" aria-label="Menu principale" tabindex="-1">
   <div class="sidebar-head">
     <a href="/" class="brand" aria-label="b-lance">
-      <img class="brand-badge" src="/static/logo-mark.svg?v=6" alt="">
+      <img class="brand-badge" src="/static/logo-mark.svg?v={{ asset_version }}" alt="">
     </a>
     <button class="sidebar-toggle" type="button" data-sidebar-close aria-label="Chiudi menu" aria-controls="sidebar">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
@@ -190,7 +190,7 @@
 </aside>
 
 <button class="sidebar-reopen" type="button" data-sidebar-open aria-label="Apri menu" aria-controls="sidebar" aria-expanded="false">
-  <img src="/static/logo-mark.svg?v=6" alt="">
+  <img src="/static/logo-mark.svg?v={{ asset_version }}" alt="">
 </button>
 <div class="sidebar-scrim" data-sidebar-close aria-hidden="true"></div>
 
@@ -200,7 +200,7 @@
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
   </button>
   <a href="/" class="brand" aria-label="b-lance">
-    <img class="brand-badge" src="/static/logo-mark.svg?v=6" alt="">
+    <img class="brand-badge" src="/static/logo-mark.svg?v={{ asset_version }}" alt="">
   </a>
   <span class="right">
     {% if 'site-v2' not in self.body_class() %}
@@ -216,7 +216,7 @@
 {% else %}
 <header class="topbar publicnav">
   <a href="/" class="brand" aria-label="b-lance">
-    <img class="brand-badge" src="/static/logo-mark.svg?v=6" alt="">
+    <img class="brand-badge" src="/static/logo-mark.svg?v={{ asset_version }}" alt="">
   </a>
   {% set p = request.url.path %}
   <details class="public-menu">
@@ -256,7 +256,7 @@
 <footer class="site-footer">
   <div class="footer-inner">
     <div class="footer-brand">
-      <img class="brand-badge" src="/static/logo-mark.svg?v=6" alt="">
+      <img class="brand-badge" src="/static/logo-mark.svg?v={{ asset_version }}" alt="">
       <div>
         <b>b-lance</b>
         <p class="footer-tag">Dividiamo, regoliamo, bilanci in equilibrio.
@@ -707,12 +707,12 @@
   update();
 })();
 </script>
-<script src="/static/motion.js?v=6" defer></script>
+<script src="/static/motion.js?v={{ asset_version }}" defer></script>
 {# React/GSAP/Lenis servono solo alle pagine editoriali: l'area applicativa
    resta leggera e non esegue animazioni che non usa. #}
 {% if 'site-v2' in self.body_class() %}
-<link rel="stylesheet" href="/static/build/blance.css?v=61">
-<script type="module" src="/static/build/blance.js?v=61"></script>
+<link rel="stylesheet" href="/static/build/blance.css?v={{ asset_version }}">
+<script type="module" src="/static/build/blance.js?v={{ asset_version }}"></script>
 {% endif %}
 {% if request.url.path not in ('/demo', '/cashier-link') %}
 <div class="consent-bar" id="consent-bar" hidden role="region" aria-label="Preferenze statistiche">

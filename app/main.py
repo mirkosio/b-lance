@@ -164,6 +164,10 @@ def _is_https(request: Request) -> bool:
 # Una sola fonte per la versione mostrata nelle pagine informative del sito.
 # Il test test_versione_coerente la confronta con ui.dart e con il README.
 APP_VERSION = "1.9.7"
+# Una sola versione per gli asset statici: si bumpa qui e cambia ovunque
+# (layout e pagina condivisa), così non può più derivare tra i due file.
+ASSET_VERSION = "66"
+templates.env.globals["asset_version"] = ASSET_VERSION
 logger = logging.getLogger("b-lance")
 
 
@@ -3538,15 +3542,15 @@ def public_share_page(token: str, request: Request, db: Session = Depends(get_db
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="b-lance">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="stylesheet" href="/static/fonts.css?v=1">
-  <link rel="stylesheet" href="/static/app.css?v=65">
-  <link rel="stylesheet" href="/static/motion.css?v=7">
+  <link rel="stylesheet" href="/static/fonts.css?v={ASSET_VERSION}">
+  <link rel="stylesheet" href="/static/app.css?v={ASSET_VERSION}">
+  <link rel="stylesheet" href="/static/motion.css?v={ASSET_VERSION}">
 </head>
 <body class="guest">
 <a class="skip-link" href="#main">Salta al contenuto</a>
 <header class="topbar publicnav">
   <a href="/" class="brand" aria-label="b-lance">
-    <img class="brand-badge" src="/static/logo-mark.svg?v=6" alt="">
+    <img class="brand-badge" src="/static/logo-mark.svg?v={ASSET_VERSION}" alt="">
   </a>
   <span class="right">
     <a class="btn sm ghost" href="/login">Accedi</a>
