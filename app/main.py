@@ -729,6 +729,28 @@ def register(
 ):
     guard_register(db, request)
     email = email.strip().lower()
+    if len(name.strip()) > 60:
+        return templates.TemplateResponse(
+            request,
+            "register.html",
+            {
+                "request": request,
+                "error": "Il nome non può superare 60 caratteri.",
+                "next": next_url,
+            },
+            status_code=400,
+        )
+    if len(email) > 254:
+        return templates.TemplateResponse(
+            request,
+            "register.html",
+            {
+                "request": request,
+                "error": "Email troppo lunga.",
+                "next": next_url,
+            },
+            status_code=400,
+        )
     pwd_error = password_error(password)
     if pwd_error:
         return templates.TemplateResponse(
@@ -3182,6 +3204,8 @@ async def add_expense(
         amount_minor = parse_user_amount(amount, exponent=exp_cur.exponent)
         if amount_minor <= 0:
             raise MoneyError("l'importo deve essere maggiore di zero")
+        if len(description.strip()) > 200:
+            raise MoneyError("descrizione troppo lunga (massimo 200 caratteri)")
         method = SplitMethod(split_method)
         # Normalizzo: niente duplicati, ordine stabile.
         member_ids = sorted(set(int(m) for m in members))

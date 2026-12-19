@@ -316,3 +316,58 @@ def test_policy_password(client: TestClient) -> None:
         follow_redirects=False,
     )
     assert ok.status_code == 303
+
+
+# ------------------------------------------------------------ lunghezze
+def test_limiti_di_lunghezza(client: TestClient) -> None:
+    r = client.post(
+        "/register",
+        data={"name": "x" * 61, "email": "lungo@example.com", "password": "segretissima"},
+        follow_redirects=False,
+    )
+    assert r.status_code == 400
+    ok = client.post(
+        "/register",
+        data={"name": "Ok", "email": "ok@example.com", "password": "segretissima"},
+        follow_redirects=False,
+    )
+    assert ok.status_code == 303
+    g = client.post(
+        "/groups/new",
+        data={"name": "G", "kind": "other", "base_currency": "EUR"},
+        follow_redirects=False,
+    )
+    gid = int(g.headers["location"].rstrip("/").split("/")[-1].split("?")[0])
+    exp = client.post(
+        f"/groups/{gid}/expenses",
+        data={
+            "description": "y" * 201,
+            "amount": "10",
+            "paid_by": "1",
+            "members": ["1"],
+            "split_method": "even",
+        },
+        follow_redirects=False,
+    )
+    assert exp.status_code == 400
+    assert "troppo lunga" in exp.text
+
+    api_user = client.post(
+        "/api/register",
+        json={"name": "Api", "email": "api@example.com", "password": "segretissima"},
+    ).json()
+    headers = {"Authorization": f"Bearer {api_user['token']}"}
+    group = client.post(
+        "/api/groups", json={"name": "ApiG", "base_currency": "EUR"}, headers=headers
+    ).json()
+    bad = client.post(
+        f"/api/groups/{group['id']}/expenses",
+        json={
+            "description": "z" * 201,
+            "amount": "10.00",
+            "paid_by": api_user["user"]["id"],
+            "members": [api_user["user"]["id"]],
+        },
+        headers=headers,
+    )
+    assert bad.status_code == 400
