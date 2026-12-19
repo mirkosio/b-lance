@@ -33,6 +33,7 @@ from .auth import (
     get_current_user,
     get_user_by_email,
     hash_password,
+    password_error,
     verify_password,
 )
 from .friends import (
@@ -291,8 +292,9 @@ class MemberInviteIn(BaseModel):
 def api_register(data: RegisterIn, request: Request, db: Session = Depends(get_db)):
     guard_register(db, request)
     email = data.email.strip().lower()
-    if len(data.password) < 6:
-        raise HTTPException(400, detail="La password deve avere almeno 6 caratteri.")
+    pwd_error = password_error(data.password)
+    if pwd_error:
+        raise HTTPException(400, detail=pwd_error)
     if not data.name.strip():
         raise HTTPException(400, detail="Il nome non può essere vuoto")
     if get_user_by_email(db, email):
@@ -592,8 +594,9 @@ def api_change_password(
     """
     if not verify_password(data.current, user.password_hash):
         raise HTTPException(400, detail="Password attuale errata")
-    if len(data.new) < 6:
-        raise HTTPException(400, detail="La nuova password deve avere almeno 6 caratteri")
+    pwd_error = password_error(data.new)
+    if pwd_error:
+        raise HTTPException(400, detail=pwd_error)
     user.password_hash = hash_password(data.new)
     user.session_version += 1
     db.commit()

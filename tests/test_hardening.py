@@ -297,3 +297,22 @@ def test_origine_cross_site_rifiutata_solo_sulle_scritture(client: TestClient) -
         follow_redirects=False,
     )
     assert ok.status_code == 303
+
+
+# ---------------------------------------------------------------- password
+def test_policy_password(client: TestClient) -> None:
+    base = {"name": "Mario", "email": "mario@example.com"}
+    for i, bad in enumerate(("corta1", "password", "aaaaaaaa")):
+        r = client.post(
+            "/register",
+            data={**base, "email": f"mario{i}@example.com", "password": bad},
+            follow_redirects=False,
+        )
+        assert r.status_code == 400, bad
+        assert "password" in r.text.lower()
+    ok = client.post(
+        "/register",
+        data={**base, "password": "segretissima"},
+        follow_redirects=False,
+    )
+    assert ok.status_code == 303
