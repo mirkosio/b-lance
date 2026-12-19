@@ -16,6 +16,7 @@ storico non cambia se i tassi cambiano dopo (regola del dominio money).
 from __future__ import annotations
 
 import os
+import threading
 import time
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -168,13 +169,44 @@ def refresh_ecb_rates(force: bool = False) -> bool:
         return False
 
 
+_refreshing = False
+_refresh_lock = threading.Lock()
+
+
+def _start_background_refresh() -> None:
+    """Aggiorna i tassi BCE in background, senza bloccare la richiesta.
+
+    Prima il fetch stava nel percorso della richiesta: su un cold start la
+    prima pagina poteva aspettare la rete fino al timeout. Ora si risponde
+    subito col fallback statico e i tassi aggiornati valgono dal prossimo
+    giro.
+    """
+    global _refreshing
+    if not _live_enabled():
+        return
+    with _refresh_lock:
+        if _refreshing:
+            return
+        _refreshing = True
+
+    def work() -> None:
+        global _refreshing
+        try:
+            refresh_ecb_rates(force=True)
+        finally:
+            with _refresh_lock:
+                _refreshing = False
+
+    threading.Thread(target=work, daemon=True, name="blance-fx").start()
+
+
 def current_rates() -> dict[str, str]:
-    """Tassi correnti: BCE se disponibile, altrimenti statici."""
-    refresh_ecb_rates()
+    """Tassi correnti: BCE se già scaricati, altrimenti statici (e refresh)."""
     if _live_rates:
         merged = dict(RATES_VS_EUR)
         merged.update(_live_rates)
         return merged
+    _start_background_refresh()
     return dict(RATES_VS_EUR)
 
 

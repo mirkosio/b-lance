@@ -365,3 +365,31 @@ def test_request_id_in_log_e_risposta(client: TestClient) -> None:
     r = client.get("/health", headers={"X-Request-ID": "bad id\r\nX-Evil: 1"})
     assert r.headers["x-request-id"] != "bad id\r\nX-Evil: 1"
     assert "x-evil" not in r.headers
+
+
+# --------------------------------------------------------------- cold start
+def test_schema_meta_evita_il_setup_ripetuto(client: TestClient) -> None:
+    """Con lo schema alla versione corrente init_db costa una sola SELECT."""
+    from sqlalchemy import text
+
+    from app.database import SCHEMA_VERSION, init_db
+
+    with SessionLocal() as db:
+        assert db.execute(text('select version from schema_meta')).scalar() == SCHEMA_VERSION
+    init_db()  # seconda chiamata: nessun errore, nessuna riga duplicata
+    with SessionLocal() as db:
+        assert db.execute(text('select count(*) from schema_meta')).scalar() == 1
+
+
+def test_cambi_non_bloccano_la_richiesta(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Senza tassi già scaricati si risponde subito col fallback statico."""
+    import time
+
+    monkeypatch.setenv('BLANCE_FX_LIVE', '0')
+    from app.core import exchange
+
+    started = time.monotonic()
+    rates = exchange.current_rates()
+    elapsed = time.monotonic() - started
+    assert elapsed < 0.5, elapsed
+    assert 'USD' in rates

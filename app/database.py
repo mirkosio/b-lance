@@ -182,20 +182,53 @@ def _migrate() -> None:
             conn.execute(text("ALTER TABLE groups ADD COLUMN updated_by INTEGER"))
 
 
+# Versione dello schema applicata da _migrate(). Da incrementare quando si
+# aggiunge una nuova migrazione: il guard evita di rifare create_all + ispezioni
+# delle colonne a ogni cold start (su Neon erano secondi di latenza).
+SCHEMA_VERSION = 1
+
+
+def _schema_is_current() -> bool:
+    """Una sola query quando lo schema è già alla versione attesa."""
+    from sqlalchemy import text
+
+    try:
+        with engine.connect() as conn:
+            value = conn.execute(text("SELECT version FROM schema_meta LIMIT 1")).scalar()
+        return value == SCHEMA_VERSION
+    except Exception:
+        return False
+
+
 def init_db(retries: int = 5, delay: float = 2.0) -> None:
     """Crea le tabelle e applica le migrazioni MINORI.
 
     Il database gratuito (Neon) si sospende dopo l'inattività: al risveglio
     la prima connessione può fallire. Senza retry l'app uscirebbe all'avvio
     e Render risponderebbe con errore a ogni richiesta finché non si sveglia.
+
+    Se lo schema è già alla versione corrente, il costo è una sola SELECT.
     """
     from . import models  # noqa: F401
 
     last_exc: Exception | None = None
     for attempt in range(1, retries + 1):
         try:
+            if _schema_is_current():
+                return
             Base.metadata.create_all(bind=engine)
             _migrate()
+            from sqlalchemy import text
+
+            with engine.begin() as conn:
+                conn.execute(
+                    text("CREATE TABLE IF NOT EXISTS schema_meta (version INTEGER NOT NULL)")
+                )
+                conn.execute(text("DELETE FROM schema_meta"))
+                conn.execute(
+                    text("INSERT INTO schema_meta (version) VALUES (:v)"),
+                    {"v": SCHEMA_VERSION},
+                )
             return
         except Exception as exc:  # db non ancora pronto: aspetto e riprovo
             last_exc = exc

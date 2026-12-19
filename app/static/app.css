@@ -2750,6 +2750,15 @@ a { transition: color 160ms ease, border-color 160ms ease; }
   }
 }
 
+/* Su desktop la barra non ha la bottom nav sotto, ma resta fissa: senza
+   spazio riservato copriva l'ultima parte del footer. */
+@media (min-width: 960px) {
+  html.has-consent main.wrap,
+  html.has-consent footer {
+    padding-bottom: calc(var(--consent-h, 124px) + 48px + env(safe-area-inset-bottom));
+  }
+}
+
 /* Superfici dell'area applicativa: gradiente coerente col resto del sito,
    adattato al tema. Prima arrivava dal bundle editoriale. */
 body:not(.site-v2) .sidebar,
