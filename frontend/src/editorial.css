@@ -14,8 +14,8 @@ body.site-v2 {
   --s-cream: #e9ede3;
   --s-sage: #5f8d6e;
   --s-sage-strong: #4d7a5c;
-  --s-dark-grad: linear-gradient(155deg, #111a15 0%, #17231c 55%, #111a15 100%);
-  --s-dark-grad-2: linear-gradient(205deg, #111a15 0%, #17231c 48%, #111a15 100%);
+  --s-dark-grad: linear-gradient(155deg, #131512 0%, #1b1d18 55%, #131512 100%);
+  --s-dark-grad-2: linear-gradient(205deg, #131512 0%, #1b1d18 48%, #131512 100%);
   --s-paper-grad: var(--s-dark-grad);
   --s-sage-light: #a8c9b1;
   --s-rule: rgba(233, 237, 227, 0.16);
@@ -144,8 +144,8 @@ body.site-v2 .topbar.publicnav .btn.sm.ghost:hover {
   padding: clamp(44px, 6vw, 84px) 0 clamp(40px, 5vw, 64px);
   color: var(--s-cream);
   background:
-    radial-gradient(900px 520px at 82% -6%, rgba(95, 141, 110, 0.3), transparent 68%),
-    radial-gradient(620px 420px at -8% 106%, rgba(95, 141, 110, 0.16), transparent 70%),
+    radial-gradient(900px 520px at 82% -6%, rgba(95, 141, 110, 0.14), transparent 68%),
+    radial-gradient(620px 420px at -8% 106%, rgba(95, 141, 110, 0.08), transparent 70%),
     var(--s-dark-grad);
   isolation: isolate;
 }

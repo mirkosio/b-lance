@@ -51,7 +51,7 @@ const FEATURES = [
     icon: 'i-swap',
     tag: 'Giroconti',
     title: 'Meno bonifici',
-    text: 'Ti diciamo chi paga chi con il numero più basso di trasferimenti possibile.',
+    text: 'Chi paga chi, senza giri inutili: il giro più corto che troviamo per chiudere i conti.',
   },
   {
     icon: 'i-calendar',
@@ -168,9 +168,9 @@ mount(
       <SpotlightCard
         key={f.title}
         className={`s-card${f.wide ? ' s-card-wide' : ''}`}
-        spotlightColor="rgba(95, 141, 110, 0.2)"
-        intensity={0}
-        spotlightSize={0}
+        spotlightColor="rgba(157, 195, 170, 0.16)"
+        intensity={0.45}
+        spotlightSize={260}
         theme="light"
         flare={false}
         grain={0}
