@@ -80,6 +80,40 @@ void main() {
     expect((payments.first as Map)['amount_minor'], 500);
   });
 
+  testWidgets('modificare una spesa esistente salva il nuovo importo', (
+    tester,
+  ) async {
+    final group = CashierGroup(
+      id: 1,
+      name: 'Vacanza',
+      members: [
+        CashierPerson(id: 1, name: 'Marco'),
+        CashierPerson(id: 2, name: 'Luca'),
+      ],
+      expenses: [
+        CashierExpense(
+          id: 5,
+          description: 'Pizza',
+          amountMinor: 1000,
+          paidById: 1,
+          memberIds: const [1, 2],
+        ),
+      ],
+    );
+    await _pumpPhone(tester, CashierGroupScreen(group: group));
+
+    await tester.tap(find.text('Pizza').first);
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, 'Importo'), '20');
+    await tester.tap(find.text('Salva'));
+    await tester.pumpAndSettle();
+
+    final prefs = await SharedPreferences.getInstance();
+    final saved = jsonDecode(prefs.getString('bl_cashier_groups_v1')!) as List;
+    final expenses = (saved.first as Map)['expenses'] as List;
+    expect((expenses.first as Map)['amount_minor'], 2000);
+  });
+
   testWidgets('la home del Cassiere parte vuota senza errori', (tester) async {
     await _pumpPhone(tester, const CashierHomeScreen());
 
