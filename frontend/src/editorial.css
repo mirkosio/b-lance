@@ -214,7 +214,6 @@ body.site-v2 .topbar.publicnav .btn.sm.ghost:hover {
   font-size: 12px;
   font-weight: 500;
   letter-spacing: 0.1em;
-  text-transform: uppercase;
 }
 /* Segno di stampa, non pallino luminoso: una barra d'inchiostro. */
 .s-kicker-dot { display: none; }
@@ -485,7 +484,6 @@ body.site-v2 .topbar.publicnav .btn.sm.ghost:hover {
   font-family: ui-monospace, "SF Mono", Menlo, monospace;
   font-size: 12px;
   letter-spacing: 0.1em;
-  text-transform: uppercase;
 }
 .s-field { display: block; }
 .s-field input {
@@ -721,7 +719,6 @@ body.site-v2 .topbar.publicnav .btn.sm.ghost:hover {
   font-family: ui-monospace, "SF Mono", Menlo, monospace;
   font-size: 12px;
   letter-spacing: 0.1em;
-  text-transform: uppercase;
 }
 
 /* ============================================================ CAPITOLO 02 */
@@ -781,7 +778,6 @@ body.site-v2 .topbar.publicnav .btn.sm.ghost:hover {
   font-family: ui-monospace, "SF Mono", Menlo, monospace;
   font-size: 12px;
   letter-spacing: 0.1em;
-  text-transform: uppercase;
 }
 .s-card h3 {
   margin: 0 0 8px;
@@ -860,7 +856,6 @@ body.site-v2 .topbar.publicnav .btn.sm.ghost:hover {
   font-family: ui-monospace, "SF Mono", Menlo, monospace;
   font-size: 12px;
   letter-spacing: 0.1em;
-  text-transform: uppercase;
 }
 .s-phone-total {
   display: block;
