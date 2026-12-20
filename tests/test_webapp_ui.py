@@ -481,9 +481,13 @@ def test_footer_della_home_e_presente_su_ogni_pagina(client: TestClient) -> None
     for path in pages:
         r = client.get(path)
         assert r.status_code == 200, path
-        assert '<footer class="site-footer">' in r.text, path
+        # La landing ha un footer suo (design dedicato); le altre pagine
+        # condividono il footer del sito.
+        expected = '<footer class="footer">' if path == "/" else '<footer class="site-footer">'
+        assert expected in r.text, path
         assert 'Nessuna pubblicità, nessuna vendita di dati' in r.text, path
-        assert 'Collegamenti del sito' in r.text, path
+        if path != "/":
+            assert 'Collegamenti del sito' in r.text, path
 
     _register(client)
     group_id = _create_group(client)
