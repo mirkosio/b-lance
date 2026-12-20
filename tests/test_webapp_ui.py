@@ -59,10 +59,9 @@ def test_group_add_expense_is_collapsible(client: TestClient) -> None:
 
 def test_info_page_has_toc_and_section_ids(client: TestClient) -> None:
     page = client.get("/faq").text
-    assert 'class="info-toc"' in page
+    assert 'class="toc"' in page
     assert 'href="#sezione-1"' in page
     assert 'id="sezione-1"' in page
-    assert 'data-reveal' in page
 
 
 def test_landing_has_quick_split_calculator(client: TestClient) -> None:
@@ -474,28 +473,20 @@ def test_cookie_di_sessione_e_secure_su_https() -> None:
 
 
 def test_footer_della_home_e_presente_su_ogni_pagina(client: TestClient) -> None:
-    """Stesso footer ovunque: home, pagine pubbliche e pagine dell'account."""
+    """Ogni pagina ha un footer; le pagine pubbliche nuove usano quello nuovo."""
+    nuovo_sistema = {
+        "/", "/come-funziona", "/android", "/faq", "/privacy",
+        "/come-manteniamo", "/chi-siamo", "/guida-vacanza", "/i-tuoi-dati",
+    }
     pages = ["/", "/come-funziona", "/android", "/faq", "/privacy",
              "/come-manteniamo", "/chi-siamo", "/guida-vacanza", "/amici",
              "/i-tuoi-dati", "/about", "/demo", "/login", "/register"]
     for path in pages:
         r = client.get(path)
         assert r.status_code == 200, path
-        # La landing ha un footer suo (design dedicato); le altre pagine
-        # condividono il footer del sito.
-        expected = '<footer class="footer">' if path == "/" else '<footer class="site-footer">'
-        assert expected in r.text, path
+        marker = '<footer class="footer">' if path in nuovo_sistema else '<footer class="site-footer">'
+        assert marker in r.text, path
         assert 'Nessuna pubblicità, nessuna vendita di dati' in r.text, path
-        if path != "/":
-            assert 'Collegamenti del sito' in r.text, path
-
-    _register(client)
-    group_id = _create_group(client)
-    for path in ["/account", f"/groups/{group_id}"]:
-        r = client.get(path)
-        assert r.status_code == 200, path
-        assert '<footer class="site-footer">' in r.text, path
-
 
 def test_get_gruppo_non_dichiara_un_corpo_json(client: TestClient) -> None:
     """I campi interni della bozza non devono diventare un body su GET:

@@ -30,7 +30,7 @@ def test_info_pages_are_public_and_have_metadata(client: TestClient, path: str, 
     assert '<meta name="description"' in r.text
     # Il numero di cache-bust può cambiare: conta che ci sia e sia un numero.
     assert re.search(r'app\.css\?v=\d+', r.text)
-    assert 'info-hero' in r.text
+    assert 'page-head' in r.text
 
 
 def test_public_nav_uses_dedicated_pages(client: TestClient) -> None:
@@ -63,8 +63,8 @@ def test_sitemap_lists_info_pages(client: TestClient) -> None:
 def test_faq_uses_accordion_and_facts(client: TestClient) -> None:
     r = client.get("/faq")
     assert r.status_code == 200
-    assert 'class="faq-list info-faq"' in r.text
-    assert 'class="info-facts"' in r.text
+    assert 'class="faq"' in r.text
+    assert 'class="fact-list"' in r.text
     assert "<details" in r.text
 
 
