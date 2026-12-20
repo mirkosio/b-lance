@@ -1450,3 +1450,11 @@ body.site-v2.landing .s-panel:nth-child(2) {
   --s-ink: #e9ede3;
   --s-ink-2: #e9ede3;
 }
+
+/* Lockup lungo nella testata pubblica: da solo su schermi larghi,
+   icona da sola sul telefono. */
+.brand-lockup { display: none; height: 30px; width: auto; color: var(--s-cream); }
+@media (min-width: 720px) {
+  .topbar.publicnav .brand-badge { display: none; }
+  .topbar.publicnav .brand-lockup { display: block; }
+}
