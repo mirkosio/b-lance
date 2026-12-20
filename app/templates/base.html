@@ -213,6 +213,7 @@
 <header class="topbar publicnav">
   <a href="/" class="brand" aria-label="b-lance">
     <img class="brand-badge" src="/static/logo-mark.svg?v={{ asset_version }}" alt="">
+    {% include "_brand_lockup.html" %}
   </a>
   {% set p = request.url.path %}
   <details class="public-menu">
