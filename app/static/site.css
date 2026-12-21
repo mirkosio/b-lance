@@ -11,8 +11,11 @@
 
 /* ------------------------------------------------------- testata pagina */
 .page-head {
-  padding: clamp(32px, 5vw, 56px) 0 clamp(28px, 4vw, 44px);
+  padding: 32px 0 28px;
   border-bottom: 1px solid var(--lp-line);
+}
+@media (min-width: 900px) {
+  .page-head { padding: 48px 0 40px; }
 }
 .back {
   display: inline-block;
@@ -59,10 +62,13 @@
 .example {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
-  gap: clamp(24px, 4vw, 56px);
+  gap: 32px;
   align-items: center;
-  padding: clamp(40px, 6vw, 64px) 0;
+  padding: 40px 0;
   border-bottom: 1px solid var(--lp-line);
+}
+@media (min-width: 900px) {
+  .example { gap: 48px; padding: 56px 0; }
 }
 .index {
   display: flex;
@@ -113,8 +119,11 @@
 .content-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 240px;
-  gap: clamp(32px, 5vw, 64px);
-  padding-top: clamp(32px, 5vw, 56px);
+  gap: 32px;
+  padding-top: 32px;
+}
+@media (min-width: 900px) {
+  .content-grid { gap: 48px; padding-top: 48px; }
 }
 
 .prose-block { padding: 28px 0; border-bottom: 1px solid var(--lp-line); }
@@ -141,7 +150,7 @@
 
 /* FAQ (stessa forma della landing) */
 .faq { border-top: 1px solid var(--lp-line); }
-.faq details { border-bottom: 1px solid var(--lp-line); padding: 18px 0; }
+.faq details { border-bottom: 1px solid var(--lp-line); padding: 16px 0; }
 .faq summary {
   display: flex;
   align-items: center;
@@ -168,7 +177,7 @@
 .toc a {
   position: relative;
   display: block;
-  padding: 6px 0 6px 26px;
+  padding: 8px 0 8px 24px;
   border-left: 1px solid var(--lp-line);
   color: var(--lp-text-2);
   font-size: 13px;
@@ -178,7 +187,7 @@
 .toc a::before { content: counter(toc, decimal-leading-zero); position: absolute; left: 8px; color: var(--lp-muted); font-size: 10px; }
 .toc a.active { color: var(--lp-text); border-left-color: var(--lp-accent); }
 .aside-note { margin-top: 20px; color: var(--lp-muted); font-size: 13px; }
-.aside-link { display: inline-block; margin-top: 10px; color: var(--lp-text-2); font-size: 13px; }
+.aside-link { display: inline-block; margin-top: 12px; color: var(--lp-text-2); font-size: 13px; }
 .aside .lp-btn { margin-top: 16px; }
 
 /* --------------------------------------------------- schede di /about */
@@ -188,7 +197,10 @@
 .about-note a { color: var(--lp-accent); }
 .about-sign { margin-top: 16px; color: var(--lp-muted); font-size: 13px; }
 
-.about-index { padding: clamp(40px, 6vw, 72px) 0; }
+.about-index { padding: 40px 0; }
+@media (min-width: 900px) {
+  .about-index { padding: 64px 0; }
+}
 .about-index-head {
   display: flex;
   flex-wrap: wrap;
@@ -225,8 +237,11 @@
 
 .about-quote {
   margin: 0;
-  padding: clamp(48px, 8vw, 96px) 0;
+  padding: 48px 0;
   border-top: 1px solid var(--lp-line);
+}
+@media (min-width: 900px) {
+  .about-quote { padding: 96px 0; }
 }
 .about-quote blockquote {
   margin: 0;
@@ -238,7 +253,10 @@
 }
 .about-quote cite { display: block; margin-top: 20px; color: var(--lp-muted); font-size: 13px; font-style: normal; }
 
-.about-parity { padding-top: clamp(40px, 6vw, 72px); border-top: 1px solid var(--lp-line); }
+.about-parity { padding-top: 40px; border-top: 1px solid var(--lp-line); }
+@media (min-width: 900px) {
+  .about-parity { padding-top: 64px; }
+}
 .about-parity table { width: 100%; border-collapse: collapse; margin-top: 24px; font-size: 15px; }
 .about-parity th, .about-parity td { text-align: left; padding: 12px 0; border-bottom: 1px solid var(--lp-line); }
 .about-parity th { color: var(--lp-muted); font-weight: 500; font-size: 12px; }
@@ -250,8 +268,11 @@
   justify-content: space-between;
   gap: 24px;
   flex-wrap: wrap;
-  padding: clamp(32px, 5vw, 56px) 0;
+  padding: 32px 0;
   border-top: 1px solid var(--lp-line);
+}
+@media (min-width: 900px) {
+  .about-cta { padding: 48px 0; }
 }
 .about-cta p { color: var(--lp-text-2); }
 .about-source { padding-top: 24px; border-top: 1px solid var(--lp-line); color: var(--lp-muted); font-size: 13px; }

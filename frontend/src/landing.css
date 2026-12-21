@@ -47,7 +47,7 @@
   font-size: clamp(2.7rem, 5.6vw, 5.2rem);
   font-weight: 500;
   line-height: 0.98;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.04em;
   text-wrap: balance;
 }
 .lp-hero h1 .lp-sage { color: var(--lp-accent); }
@@ -56,8 +56,8 @@
   max-width: 42ch;
   margin-top: 24px;
   color: var(--lp-text-2);
-  font-size: 17px;
-  line-height: 1.65;
+  font-size: 18px;
+  line-height: 1.6;
 }
 
 .lp-actions {
@@ -93,7 +93,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 20px 28px;
+  gap: 20px 24px;
   max-width: var(--lp-wrap);
   width: 100%;
   margin: 0 auto;
@@ -108,12 +108,13 @@
 .lp-split label {
   display: flex;
   align-items: baseline;
-  gap: 10px;
+  gap: 8px;
+  margin: 0;
   color: var(--lp-muted);
   font-size: 13px;
 }
 .lp-split input {
-  width: 92px;
+  width: 96px;
   padding: 2px 0;
   border: 0;
   border-bottom: 1px solid var(--lp-line-strong);
@@ -125,7 +126,7 @@
   font-variant-numeric: tabular-nums;
 }
 .lp-split input:focus { outline: none; border-bottom-color: var(--lp-accent); }
-.lp-split input[type="number"] { width: 52px; }
+.lp-split input[type="number"] { width: 48px; }
 .lp-split-op { color: var(--lp-muted); font-size: 18px; }
 .lp-split output {
   margin-left: auto;
@@ -152,7 +153,7 @@
   line-height: 0.98;
   letter-spacing: -0.045em;
 }
-.lp-final .lp-actions { margin-top: 36px; }
+.lp-final .lp-actions { margin-top: 40px; }
 
 /* firma: la linea di equilibrio che si livella */
 .lp-level {
