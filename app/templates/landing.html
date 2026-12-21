@@ -1,149 +1,133 @@
 {% extends "base.html" %}
-{% block title %}b-lance — dividi le spese, non le amicizie{% endblock %}
-{% block meta_description %}Dividi le spese di gruppo al centesimo. Weekend, casa, viaggi. Gratis, senza pubblicità.{% endblock %}
-{% block body_class %}landing guest{% endblock %}
-{% block extra_head %}<link rel="stylesheet" href="/static/site.css?v={{ asset_version }}">{% endblock %}
+{% block title %}b-lance - dividi le spese di gruppo, al centesimo{% endblock %}
+{% block meta_description %}Weekend, casa condivisa, viaggio: b-lance tiene i conti del gruppo e dice chi paga chi, al centesimo. Gratis, senza pubblicità.{% endblock %}
+{% block body_class %}landing site-v2 guest{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="/static/public.css?v={{ asset_version }}">{% endblock %}
 
-{% block header %}
-<header class="masthead">
-  <a class="brand" href="/" aria-label="b-lance">
-    <svg viewBox="0 0 430 120" class="brand-lockup" role="img" aria-label="b-lance">
-      <text x="0" y="88" font-size="100" letter-spacing="-3">b</text>
-      <g transform="translate(64 36) scale(2.5)" fill="none" stroke="#4D7A5C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M12 4v15"/><path d="M5 7h14"/><path d="M8 21h8"/>
-        <path d="M5 7 2.6 12.8a2.9 2.9 0 0 0 4.8 0Z" fill="#4D7A5C" fill-opacity=".25"/>
-        <path d="M19 7l-2.4 5.8a2.9 2.9 0 0 0 4.8 0Z" fill="#4D7A5C" fill-opacity=".25"/>
-      </g>
-      <text x="138" y="88" font-size="100" letter-spacing="-3">lance</text>
-    </svg>
-  </a>
-  <nav class="nav" aria-label="Sezioni">
-    <a href="#come">Come funziona</a>
-    <a href="#domande">Domande</a>
-    <a href="/android">Android</a>
-  </nav>
-  <div class="nav-actions">
-    <a class="link" href="/login">Accedi</a>
-    <a class="button small" href="/register">Registrati</a>
-  </div>
-</header>
-{% endblock %}
+{% block header %}{% include "_site_nav.html" %}{% endblock %}
 
 {% block content %}
-<main>
 
-  <section class="hero">
-    <div class="hero-copy">
-      <p class="kicker">Spese condivise, fatte bene</p>
-      <h1>Dividi le spese. <span class="accent">Tutto torna.</span></h1>
-      <p class="lede">Weekend, gite, case condivise. Ogni spesa al suo posto, ogni saldo al centesimo.</p>
-      <div class="actions">
-        <a class="button" href="/register">Inizia gratis</a>
-        <a class="button ghost" href="/demo">Prova la demo</a>
+<div class="lp-intro" id="intro">
+  <section class="lp-hero" id="top">
+    <div class="lp-hero-bg">
+      <div class="lp-stage" role="img" aria-label="Bilancia 3D: una spesa si divide in quote uguali, una moneta per persona">
+        <svg class="lp-stage-fallback" aria-hidden="true"><use href="#i-scale"></use></svg>
+        <div id="hero-3d" class="lp-stage-mount"></div>
       </div>
-      <p class="micro">Gratis · nessuna pubblicità · codice aperto</p>
+      <div class="lp-hero-scrim" aria-hidden="true"></div>
+    </div>
+    <div class="lp-hero-main">
+      <div class="lp-hero-copy">
+        <h1>Dividi le spese.<br><span class="lp-sage">Non le amicizie.</span></h1>
+        <p class="lp-lede">Weekend, casa, viaggio: i conti del gruppo al centesimo.</p>
+        <div class="lp-actions">
+          <a class="lp-btn" href="/register">Inizia gratis</a>
+          <a class="lp-btn lp-btn-ghost" href="/demo">Prova la demo</a>
+        </div>
+      </div>
     </div>
 
-    <div class="phone" aria-label="Esempio dell'app">
-      <div class="phone-top">
-        <span class="phone-group">Weekend a Rimini</span>
-        <span class="phone-meta">4 persone</span>
-      </div>
-      <div class="phone-balance">
-        <span class="phone-label">Il tuo saldo</span>
-        <strong class="pos">+12,50 €</strong>
-        <span class="phone-sub">ti devono</span>
-      </div>
-      <ul class="phone-list">
-        <li><span class="dot"></span><span class="phone-desc">Cena</span><span class="phone-who">pagato Marco</span><b>120,00 €</b></li>
-        <li><span class="dot"></span><span class="phone-desc">Taxi</span><span class="phone-who">pagato Luca</span><b>28,00 €</b></li>
-        <li><span class="dot"></span><span class="phone-desc">Spesa</span><span class="phone-who">pagato Anna</span><b>45,30 €</b></li>
-      </ul>
-      <div class="phone-settle">
-        <span class="phone-label">Chi paga chi</span>
-        <div><span>Luca → Marco</span><b>9,00 €</b></div>
-        <div><span>Anna → Marco</span><b>3,50 €</b></div>
-      </div>
-    </div>
-  </section>
-
-  <section class="facts" aria-label="In breve">
-    <div><b>125</b><span>valute, ognuna nella sua unità</span></div>
-    <div><b>0</b><span>pubblicità, cookie di tracciamento o dati venduti</span></div>
-    <div><b>1</b><span>codice aperto, sito e app Android</span></div>
-  </section>
-
-  <section class="tool" aria-label="Calcola la quota a testa">
-    <div class="tool-inner">
-      <div class="tool-intro">
-        <p class="index"><b>00</b><span>Provalo adesso</span></p>
-        <h2>Quanto viene a testa?</h2>
-      </div>
-      <form class="tool-form" id="quick-split">
-        <label class="tool-field"><span>Totale</span>
-          <input type="text" id="qs-total" inputmode="decimal" value="120,00" autocomplete="off">
+    <form class="lp-split" id="quick-split" aria-label="Calcola la quota a testa">
+      <div class="lp-split-fields">
+        <label>Totale
+          <input type="text" id="qs-total" inputmode="decimal" value="120,00" autocomplete="off" aria-label="Totale della spesa">
         </label>
-        <span class="tool-op" aria-hidden="true">÷</span>
-        <label class="tool-field"><span>Persone</span>
-          <input type="number" id="qs-people" inputmode="numeric" min="2" max="50" value="4">
+        <span class="lp-split-op" aria-hidden="true">÷</span>
+        <label>Persone
+          <input type="number" id="qs-people" inputmode="numeric" min="2" max="50" value="4" aria-label="Numero di persone">
         </label>
-        <output id="qs-result" for="qs-total qs-people" class="tool-result">30,00 € a testa</output>
-        <a class="button ghost small" href="/register">Crea il gruppo <span aria-hidden="true">→</span></a>
-      </form>
-    </div>
-  </section>
-
-  <section class="chapter" id="come">
-    <div class="chapter-head">
-      <p class="index"><b>01</b><span>Come funziona</span></p>
-      <h2>Tre passaggi, poi il conto torna.</h2>
-    </div>
-    <ol class="steps">
-      <li><span class="step-num">01</span><h3>Crea il gruppo</h3><p>Dai un nome al viaggio o alla casa. Invita le persone con un link, un codice o il loro username.</p></li>
-      <li><span class="step-num">02</span><h3>Aggiungi le spese</h3><p>Segna importo, categoria e chi ha pagato. Dividi in parti uguali, per quote o con importi esatti.</p></li>
-      <li><span class="step-num">03</span><h3>Chiudi i conti</h3><p>Ti diciamo chi paga chi, con pochi bonifici. I pagamenti parziali restano nello storico.</p></li>
-    </ol>
-  </section>
-
-  <section class="band">
-    <div class="band-inner">
-      <div>
-        <p class="index light"><b>02</b><span>App Android</span></p>
-        <h2>Sul telefono, senza browser.</h2>
-        <p class="lede">Stesse spese, stesso conto, anche quando la rete non c'è.</p>
       </div>
-      <a class="button light" href="https://github.com/mirkosio/b-lance/releases/latest">Scarica l'APK</a>
-    </div>
+      <output id="qs-result" for="qs-total qs-people">30,00 € a testa</output>
+    </form>
   </section>
+</div>
 
-  <section class="chapter" id="domande">
-    <div class="chapter-head">
-      <p class="index"><b>03</b><span>Domande</span></p>
-      <h2>Le risposte rapide.</h2>
-    </div>
-    <div class="faq">
-      <details><summary>b-lance è gratis?</summary><p>Sì. Nessuna pubblicità e nessuna vendita di dati: il progetto è aperto e si mantiene con donazioni.</p></details>
-      <details><summary>Devo caricare la rubrica del telefono?</summary><p>No. Inviti con un link, un codice o un username: la rubrica non viene mai letta.</p></details>
-      <details><summary>Cosa succede se annullo una spesa?</summary><p>Resta nello storico barrata e non conta più nei saldi. Nessun dato viene cancellato.</p></details>
-      <details><summary>Funziona senza rete?</summary><p>Il Cassiere sì: divide il conto e genera il riepilogo in locale. Il resto torna appena sei online.</p></details>
-    </div>
-  </section>
+<section class="lp-section" id="come">
+  <div class="lp-head" data-reveal>
+    <p class="lp-eyebrow">Come funziona</p>
+    <h2>Tre passaggi, poi il conto torna.</h2>
+  </div>
+  <div class="lp-steps">
+    <article class="lp-step" data-reveal>
+      <svg aria-hidden="true"><use href="#i-users"></use></svg>
+      <h3>Crea il gruppo</h3>
+      <p>Invita con un link, un codice o l'username: la rubrica non si tocca.</p>
+    </article>
+    <article class="lp-step" data-reveal>
+      <svg aria-hidden="true"><use href="#i-wallet"></use></svg>
+      <h3>Aggiungi le spese</h3>
+      <p>In parti uguali, per quote o con importi esatti.</p>
+    </article>
+    <article class="lp-step" data-reveal>
+      <svg aria-hidden="true"><use href="#i-check"></use></svg>
+      <h3>Chiudi i conti</h3>
+      <p>Pochi bonifici, e i pagamenti parziali restano nello storico.</p>
+    </article>
+  </div>
+</section>
 
-  <section class="closing">
-    <h2>Il prossimo conto<br>dividilo bene.</h2>
-    <div class="closing-row">
-      <p>Crea un gruppo in meno di un minuto. Gratis, senza carta di credito.</p>
-      <div class="actions">
-        <a class="button" href="/register">Crea il primo gruppo</a>
-        <a class="button ghost" href="/demo">Prova la demo</a>
-      </div>
-    </div>
-  </section>
+<section class="lp-section" id="prodotto">
+  <div class="lp-head" data-reveal>
+    <p class="lp-eyebrow">Il prodotto</p>
+    <h2>Chi paga chi, senza giri.</h2>
+    <p>Compensa i debiti incrociati: pochi bonifici invece di venti rimborsi. Questo è il prodotto vero, non un mockup.</p>
+  </div>
+  <figure class="lp-shot" data-reveal>
+    <img src="/static/landing/demo-ui.jpg" alt="La demo di b-lance: le spese del gruppo Weekend a Bologna, i saldi di Marco, Sara e Luca e i due bonifici per saldare il conto" width="940" height="700" loading="lazy">
+    <figcaption>
+      <span>Weekend a Bologna · dati di esempio</span>
+      <a href="/demo">Apri la demo <span aria-hidden="true">→</span></a>
+    </figcaption>
+  </figure>
+</section>
 
-</main>
+<section class="lp-section">
+  <div class="lp-facts">
+    <div class="lp-fact" data-reveal><b>125</b><span>valute, ognuna nella sua unità</span></div>
+    <div class="lp-fact" data-reveal><b>0</b><span>pubblicità, cookie di tracciamento o dati venduti</span></div>
+    <div class="lp-fact" data-reveal><b>1</b><span>codice aperto, sito e app Android</span></div>
+  </div>
+</section>
+
+<section class="lp-section" id="domande">
+  <div class="lp-head" data-reveal>
+    <p class="lp-eyebrow">Domande</p>
+    <h2>Le risposte rapide.</h2>
+  </div>
+  <div class="lp-faq">
+    <details>
+      <summary>b-lance è gratis?</summary>
+      <p>Sì. Nessuna pubblicità e nessuna vendita di dati: il progetto è aperto e si mantiene con donazioni.</p>
+    </details>
+    <details>
+      <summary>Devo caricare la rubrica del telefono?</summary>
+      <p>No. Inviti con un link, un codice o un username: la rubrica non viene mai letta.</p>
+    </details>
+    <details>
+      <summary>Cosa succede se annullo una spesa?</summary>
+      <p>Resta nello storico barrata e non conta più nei saldi. Nessun dato viene cancellato.</p>
+    </details>
+    <details>
+      <summary>Funziona senza rete?</summary>
+      <p>Il Cassiere sì: divide il conto e genera il riepilogo in locale. Il resto torna appena sei online.</p>
+    </details>
+  </div>
+</section>
+
+<section class="lp-final">
+  <h2>Il prossimo conto dividilo bene.</h2>
+  <div class="lp-actions">
+    <a class="lp-btn" href="/register">Crea il primo gruppo</a>
+    <a class="lp-btn lp-btn-ghost" href="/demo">Prova la demo</a>
+  </div>
+  <div class="lp-level" aria-hidden="true"></div>
+</section>
 
 <script>
 // Calcolatore rapido: totale / persone, in centesimi interi.
+// Aggiorna il testo e avvisa la scena 3D con un evento: se il 3D non c'è,
+// il calcolatore funziona lo stesso.
 (function () {
   var form = document.getElementById('quick-split');
   if (!form) return;
@@ -164,7 +148,7 @@
     return Number.isFinite(value) && value > 0 ? value : null;
   }
   function money(value) {
-    return value.toLocaleString('it-IT', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+    return value.toLocaleString('it-IT', { style: 'currency', currency: 'EUR' });
   }
   function update() {
     var amount = parseAmount(total.value);
@@ -176,6 +160,7 @@
     }
     out.textContent = money(amount / n) + ' a testa';
     out.classList.remove('is-invalid');
+    window.dispatchEvent(new CustomEvent('bl-split', { detail: { total: amount, people: n } }));
   }
   form.addEventListener('submit', function (e) { e.preventDefault(); });
   total.addEventListener('input', update);

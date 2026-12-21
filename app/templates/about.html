@@ -1,14 +1,20 @@
 {% extends "base.html" %}
-{% block title %}Informazioni — b-lance{% endblock %}
+{% block title %}Informazioni - b-lance{% endblock %}
 {% block meta_description %}Cos'è b-lance, come funziona e dove trovare FAQ, privacy e app Android.{% endblock %}
-{% block body_class %}about-page site-v2 {% if user %}authed{% else %}guest{% endif %}{% endblock %}
+{% block body_class %}info-page about-page {% if user %}authed{% else %}guest{% endif %}{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="/static/public.css?v={{ asset_version }}">
+<link rel="stylesheet" href="/static/site.css?v={{ asset_version }}">
+{% endblock %}
+{% block header %}{% include "_site_nav.html" %}{% endblock %}
+{% block footer %}{% include "_footer.html" %}{% endblock %}
 {% block content %}
-<section class="about-masthead">
-  <div class="about-masthead-inner">
-    <a class="info-back" href="/" aria-label="Torna alla home">← <span>Home</span></a>
-    <p class="eyebrow">Il progetto</p>
-    <h1>Informazioni<span class="about-dot">.</span></h1>
-    <p class="about-lede">Dividi le spese, non le amicizie.</p>
+<article class="page">
+  <header class="page-head">
+    <a class="back" href="/" aria-label="Torna alla home">← Home</a>
+    <p class="kicker">Il progetto</p>
+    <h1>Informazioni.</h1>
+    <p class="lede">Dividi le spese, non le amicizie.</p>
     <p class="about-meta">Novembre 2026 · una persona, codice aperto</p>
     <p class="about-body">
       b-lance è un'app per tenere i conti di gruppo senza fogli Excel e senza
@@ -20,131 +26,130 @@
       <a href="https://github.com/mirkosio/b-lance" rel="noopener">GitHub</a>.
     </p>
     <p class="about-sign">— mirko</p>
-    <span class="about-stamp" aria-hidden="true">bl<br>01</span>
+  </header>
+
+  <section class="about-index" aria-label="Indice">
+    <div class="about-index-head">
+      <span class="kicker">Indice</span>
+      <span class="about-index-note">Otto letture, detto senza marketing</span>
+    </div>
+
+    <div class="info-grid">
+      <a class="info-card" id="come-funziona" href="/come-funziona">
+        <span class="info-link-num" aria-hidden="true">01</span>
+        <h2>Come funziona</h2>
+        <p>
+          Crea il gruppo, aggiungi le spese e chiudi i conti. b-lance calcola saldi
+          e bonifici minimi, senza fogli di calcolo.
+        </p>
+        <span class="info-link-more">I quattro passaggi →</span>
+      </a>
+
+      <a class="info-card" id="faq" href="/faq">
+        <span class="info-link-num" aria-hidden="true">02</span>
+        <h2>Domande frequenti</h2>
+        <p>
+          Gratis? Serve la rubrica? Cosa succede se annullo una spesa? Le risposte
+          rapide su gruppi, pagamenti e dati.
+        </p>
+        <span class="info-link-more">Leggi le FAQ →</span>
+      </a>
+
+      <a class="info-card" id="privacy" href="/privacy">
+        <span class="info-link-num" aria-hidden="true">03</span>
+        <h2>Privacy</h2>
+        <p>
+          Niente rubrica caricata, niente pubblicità. I link condivisi scadono dopo
+          30 giorni e il Cassiere resta sul telefono.
+        </p>
+        <span class="info-link-more">Come trattiamo i dati →</span>
+      </a>
+
+      <a class="info-card" id="chi-siamo" href="/chi-siamo">
+        <span class="info-link-num" aria-hidden="true">04</span>
+        <h2>Chi siamo</h2>
+        <p>
+          Una persona, codice aperto, nessun investitore. Perché esiste e cosa
+          non è, detto senza marketing.
+        </p>
+        <span class="info-link-more">Leggi la pagina →</span>
+      </a>
+
+      <a class="info-card" id="guida" href="/guida-vacanza">
+        <span class="info-link-num" aria-hidden="true">05</span>
+        <h2>Guida alla vacanza</h2>
+        <p>
+          Cinque passi per dividere le spese di un viaggio e chiudere i conti
+          senza discussioni.
+        </p>
+        <span class="info-link-more">Leggi la guida →</span>
+      </a>
+
+      <a class="info-card" id="amici" href="/amici">
+        <span class="info-link-num" aria-hidden="true">06</span>
+        <h2>Amici</h2>
+        <p>
+          Aggiungi le persone con username o codice e invitale nei gruppi senza
+          caricare la rubrica.
+        </p>
+        <span class="info-link-more">Trova gli amici →</span>
+      </a>
+
+      <a class="info-card" id="dati" href="/i-tuoi-dati">
+        <span class="info-link-num" aria-hidden="true">07</span>
+        <h2>I tuoi dati</h2>
+        <p>
+          Cosa salviamo, cosa puoi scaricare in JSON e cosa succede se elimini
+          l'account. Scritto per chi non vuole leggere un contratto.
+        </p>
+        <span class="info-link-more">Controlla i tuoi dati →</span>
+      </a>
+
+      <a class="info-card" id="app" href="/android">
+        <span class="info-link-num" aria-hidden="true">08</span>
+        <h2>App Android</h2>
+        <p>
+          Flutter nativo, non una scorza web. La versione corrente è
+          <b>{{ app_version }}</b>; il Cassiere funziona anche senza rete.
+        </p>
+        <span class="info-link-more">Scarica l'APK →</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="about-quote">
+    <blockquote>«Niente pubblicità, nessun dato venduto, nessun conto che non torna.»</blockquote>
+    <cite>— mirko</cite>
+  </section>
+
+  <section class="about-parity" aria-label="Parità tra sito e Android">
+    <div class="about-index-head">
+      <span class="kicker">Parità</span>
+      <span class="about-index-note">Sito e Android, fianco a fianco</span>
+    </div>
+    <table>
+      <thead><tr><th scope="col">Funzione</th><th scope="col">Sito</th><th scope="col">Android</th></tr></thead>
+      <tbody>
+        <tr><td>Gruppi e spese</td><td>Sì</td><td>Sì</td></tr>
+        <tr><td>Saldi al centesimo</td><td>Sì</td><td>Sì</td></tr>
+        <tr><td>Bonifici minimi</td><td>Sì</td><td>Sì</td></tr>
+        <tr><td>125 valute</td><td>Sì</td><td>Sì</td></tr>
+        <tr><td>Ricorrenze e ruoli</td><td>Sì</td><td>Sì</td></tr>
+        <tr><td>Storico degli annullamenti</td><td>Sì</td><td>Sì</td></tr>
+        <tr><td>Cassiere offline</td><td>—</td><td>Sì</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <div class="about-cta">
+    <p>Vuoi vedere come funziona senza creare un account?</p>
+    <a class="lp-btn" href="/demo">Prova la demo <span aria-hidden="true">→</span></a>
   </div>
-</section>
 
-<section class="about-index">
-  <div class="about-index-head">
-    <span class="eyebrow">Indice</span>
-    <span>Otto letture, detto senza marketing</span>
+  <div class="about-source">
+    Codice e problemi su
+    <a href="https://github.com/mirkosio/b-lance" rel="noopener">github.com/mirkosio/b-lance</a>.
+    Il sito non usa pubblicità e non vende dati.
   </div>
-
-  <div class="grid cols-2">
-    <a class="card info-link-card" id="come-funziona" href="/come-funziona">
-      <span class="info-link-num" aria-hidden="true">01</span>
-      <h2 class="section-title">Come funziona</h2>
-      <p class="muted small">
-        Crea il gruppo, aggiungi le spese e chiudi i conti. b-lance calcola saldi
-        e bonifici minimi, senza fogli di calcolo.
-      </p>
-      <span class="info-link-more">I quattro passaggi →</span>
-    </a>
-
-    <a class="card info-link-card" id="faq" href="/faq">
-      <span class="info-link-num" aria-hidden="true">02</span>
-      <h2 class="section-title">Domande frequenti</h2>
-      <p class="muted small">
-        Gratis? Serve la rubrica? Cosa succede se annullo una spesa? Le risposte
-        rapide su gruppi, pagamenti e dati.
-      </p>
-      <span class="info-link-more">Leggi le FAQ →</span>
-    </a>
-
-    <a class="card info-link-card" id="privacy" href="/privacy">
-      <span class="info-link-num" aria-hidden="true">03</span>
-      <h2 class="section-title">Privacy</h2>
-      <p class="muted small">
-        Niente rubrica caricata, niente pubblicità. I link condivisi scadono dopo
-        30 giorni e il Cassiere resta sul telefono.
-      </p>
-      <span class="info-link-more">Come trattiamo i dati →</span>
-    </a>
-
-    <a class="card info-link-card" id="chi-siamo" href="/chi-siamo">
-      <span class="info-link-num" aria-hidden="true">04</span>
-      <h2 class="section-title">Chi siamo</h2>
-      <p class="muted small">
-        Una persona, codice aperto, nessun investitore. Perché esiste e cosa
-        non è, detto senza marketing.
-      </p>
-      <span class="info-link-more">Leggi la pagina →</span>
-    </a>
-
-    <a class="card info-link-card" id="guida" href="/guida-vacanza">
-      <span class="info-link-num" aria-hidden="true">05</span>
-      <h2 class="section-title">Guida alla vacanza</h2>
-      <p class="muted small">
-        Cinque passi per dividere le spese di un viaggio e chiudere i conti
-        senza discussioni.
-      </p>
-      <span class="info-link-more">Leggi la guida →</span>
-    </a>
-
-    <a class="card info-link-card" id="amici" href="/amici">
-      <span class="info-link-num" aria-hidden="true">06</span>
-      <h2 class="section-title">Amici</h2>
-      <p class="muted small">
-        Aggiungi le persone con username o codice e invitale nei gruppi senza
-        caricare la rubrica.
-      </p>
-      <span class="info-link-more">Trova gli amici →</span>
-    </a>
-
-    <a class="card info-link-card" id="dati" href="/i-tuoi-dati">
-      <span class="info-link-num" aria-hidden="true">07</span>
-      <h2 class="section-title">I tuoi dati</h2>
-      <p class="muted small">
-        Cosa salviamo, cosa puoi scaricare in JSON e cosa succede se elimini
-        l'account. Scritto per chi non vuole leggere un contratto.
-      </p>
-      <span class="info-link-more">Controlla i tuoi dati →</span>
-    </a>
-
-    <a class="card info-link-card" id="app" href="/android">
-      <span class="info-link-num" aria-hidden="true">08</span>
-      <h2 class="section-title">App Android</h2>
-      <p class="muted small">
-        Flutter nativo, non una scorza web. La versione corrente è
-        <b>{{ app_version }}</b>; il Cassiere funziona anche senza rete.
-      </p>
-      <span class="info-link-more">Scarica l'APK →</span>
-    </a>
-  </div>
-</section>
-
-<section class="about-quote">
-  <blockquote>«Niente pubblicità, nessun dato venduto, nessun conto che non torna.»</blockquote>
-  <cite>— mirko</cite>
-</section>
-
-<section class="about-parity">
-  <div class="about-index-head">
-    <span class="eyebrow">Parità</span>
-    <span>Sito e Android, fianco a fianco</span>
-  </div>
-  <table>
-    <thead><tr><th scope="col">Funzione</th><th scope="col">Sito</th><th scope="col">Android</th></tr></thead>
-    <tbody>
-      <tr><td>Gruppi e spese</td><td>Sì</td><td>Sì</td></tr>
-      <tr><td>Saldi al centesimo</td><td>Sì</td><td>Sì</td></tr>
-      <tr><td>Bonifici minimi</td><td>Sì</td><td>Sì</td></tr>
-      <tr><td>125 valute</td><td>Sì</td><td>Sì</td></tr>
-      <tr><td>Ricorrenze e ruoli</td><td>Sì</td><td>Sì</td></tr>
-      <tr><td>Storico degli annullamenti</td><td>Sì</td><td>Sì</td></tr>
-      <tr><td>Cassiere offline</td><td>—</td><td>Sì</td></tr>
-    </tbody>
-  </table>
-</section>
-
-<div class="about-cta">
-  <p>Vuoi vedere come funziona senza creare un account?</p>
-  <a class="btn" href="/demo">Prova la demo <span aria-hidden="true">→</span></a>
-</div>
-
-<div class="about-source">
-  Codice e problemi su
-  <a href="https://github.com/mirkosio/b-lance" rel="noopener">github.com/mirkosio/b-lance</a>.
-  Il sito non usa pubblicità e non vende dati.
-</div>
+</article>
 {% endblock %}

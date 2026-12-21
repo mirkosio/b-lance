@@ -2,6 +2,9 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
 export default defineConfig({
+  // I chunk generati vivono accanto a blance.js in /static/build:
+  // senza base, i preload finirebbero nella radice del sito.
+  base: '/static/build/',
   plugins: [react()],
   define: {
     'process.env.NODE_ENV': '"production"',
@@ -29,6 +32,9 @@ export default defineConfig({
           }
           if (id.includes('node_modules/lenis')) {
             return 'lenis';
+          }
+          if (id.includes('node_modules/three') || id.includes('@react-three')) {
+            return 'three';
           }
         },
       },

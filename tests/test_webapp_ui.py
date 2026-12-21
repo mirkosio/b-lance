@@ -475,7 +475,7 @@ def test_cookie_di_sessione_e_secure_su_https() -> None:
 def test_footer_della_home_e_presente_su_ogni_pagina(client: TestClient) -> None:
     """Ogni pagina ha un footer; le pagine pubbliche nuove usano quello nuovo."""
     nuovo_sistema = {
-        "/", "/come-funziona", "/android", "/faq", "/privacy",
+        "/", "/about", "/come-funziona", "/android", "/faq", "/privacy",
         "/come-manteniamo", "/chi-siamo", "/guida-vacanza", "/i-tuoi-dati",
     }
     pages = ["/", "/come-funziona", "/android", "/faq", "/privacy",
@@ -526,9 +526,9 @@ def test_consent_bar_ghost_button_is_readable() -> None:
 def test_public_mobile_nav_and_consent_spacing(client: TestClient) -> None:
     """Menu pubblico mobile e spazio riservato al banner consenso."""
     page = client.get("/faq").text
-    assert 'class="public-menu"' in page
+    assert 'class="lp-menu"' in page
     assert 'aria-label="Altre pagine del sito"' in page
-    for href in ('/#funzioni', '/android', '/faq', '/privacy'):
+    for href in ('/#prodotto', '/come-funziona', '/faq', '/android'):
         assert f'href="{href}"' in page
     assert '--consent-h' in page
     assert 'syncSpacing()' in page

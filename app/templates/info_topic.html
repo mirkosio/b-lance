@@ -1,15 +1,19 @@
 {% extends "base.html" %}
-{% block title %}{{ info.title }} — b-lance{% endblock %}
+{% block title %}{{ info.title }} - b-lance{% endblock %}
 {% block meta_description %}{{ info.intro }}{% endblock %}
-{% block og_title %}{{ info.title }} — b-lance{% endblock %}
+{% block og_title %}{{ info.title }} - b-lance{% endblock %}
 {% block og_description %}{{ info.intro }}{% endblock %}
 {% block body_class %}info-page {% if user %}authed{% else %}guest{% endif %}{% endblock %}
-{% block extra_head %}<link rel="stylesheet" href="/static/site.css?v={{ asset_version }}">{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="/static/public.css?v={{ asset_version }}">
+<link rel="stylesheet" href="/static/site.css?v={{ asset_version }}">
+{% endblock %}
+{% block header %}{% include "_site_nav.html" %}{% endblock %}
 {% block footer %}{% include "_footer.html" %}{% endblock %}
 {% block content %}
 <article class="page">
   <header class="page-head">
-    <a class="back" href="/" aria-label="Torna alla home">← <span>Home</span></a>
+    <a class="back" href="/" aria-label="Torna alla home">← Home</a>
     <p class="kicker">{{ info.eyebrow }}</p>
     <h1>{{ info.title }}</h1>
     <p class="lede">{{ info.intro }}</p>
@@ -103,9 +107,9 @@
       {% endif %}
       <p class="aside-note">Conti chiari, tempo insieme.</p>
       {% if user and info.cta.auth_href %}
-      <a class="button small" href="{{ info.cta.auth_href }}">{{ info.cta.auth_label }}</a>
+      <a class="lp-btn lp-btn-sm" href="{{ info.cta.auth_href }}">{{ info.cta.auth_label }}</a>
       {% else %}
-      <a class="button small" href="{{ info.cta.href }}" {% if info.cta.href.startswith('https://') %}rel="noopener"{% endif %}>{{ info.cta.label }}</a>
+      <a class="lp-btn lp-btn-sm" href="{{ info.cta.href }}" {% if info.cta.href.startswith('https://') %}rel="noopener"{% endif %}>{{ info.cta.label }}</a>
       {% endif %}
       {% if info.secondary %}
       <a class="aside-link" href="{{ info.secondary.href }}">{{ info.secondary.label }}</a>

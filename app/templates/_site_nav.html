@@ -1,0 +1,35 @@
+{# Testata pubblica condivisa da landing e pagine informative.
+   In home le voci puntano alle sezioni, altrove alle pagine vere. #}
+{% set is_home = request.url.path == '/' %}
+{% set p = request.url.path %}
+<header class="lp-nav">
+  <a class="lp-brand" href="/" aria-label="b-lance">
+    <svg aria-hidden="true"><use href="#i-scale"></use></svg>
+    <span>b<span class="hyphen">-</span>lance</span>
+  </a>
+  <nav class="lp-nav-links" aria-label="Sezioni del sito">
+    <a href="{{ '' if is_home else '/' }}#prodotto">Prodotto</a>
+    <a href="{{ '#come' if is_home else '/come-funziona' }}" {% if p == '/come-funziona' %}aria-current="page"{% endif %}>Come funziona</a>
+    <a href="{{ '#domande' if is_home else '/faq' }}" {% if p == '/faq' %}aria-current="page"{% endif %}>Domande</a>
+    <a href="/android" {% if p == '/android' %}aria-current="page"{% endif %}>Android</a>
+  </nav>
+  <details class="lp-menu">
+    <summary aria-label="Altre pagine del sito">Menu</summary>
+    <div class="lp-menu-panel">
+      <a href="{{ '' if is_home else '/' }}#prodotto">Prodotto</a>
+      <a href="{{ '#come' if is_home else '/come-funziona' }}">Come funziona</a>
+      <a href="{{ '#domande' if is_home else '/faq' }}">Domande</a>
+      <a href="/android">Android</a>
+      {% if not user %}<a href="/login">Accedi</a>{% endif %}
+    </div>
+  </details>
+  <div class="lp-nav-actions">
+    {% if user %}
+    <a class="lp-login" href="/account">Il mio account</a>
+    <a class="lp-btn lp-btn-sm" href="/groups/new">Nuovo gruppo</a>
+    {% else %}
+    <a class="lp-login" href="/login">Accedi</a>
+    <a class="lp-btn lp-btn-sm" href="/register">Registrati</a>
+    {% endif %}
+  </div>
+</header>
