@@ -1,10 +1,20 @@
-/* Landing - hero, scena 3D e capitolo pinnato.
-   Il fondamento condiviso (token, testata, bottoni, sezioni, footer) è in
-   public.css; qui resta solo quello che appartiene alla home. */
+/* Landing - sistema "stage".
+   Una sola idea visiva: la bilancia che divide. Il resto è tipografia
+   grande, spazio e poche righe. Fondamento condiviso in public.css. */
 
-/* ------------------------------------------------------------------ hero */
-/* La scena resta ferma mentre si scorre (solo desktop): la camera gira
-   intorno alla bilancia e poi la pagina riprende. Su mobile è un hero normale. */
+body.landing {
+  --t-sm: 14px;
+  --t-base: 16px;
+  --t-lead: 20px;
+  --t-h3: 22px;
+  --t-h2: clamp(30px, 3.6vw, 44px);
+  --t-h1: clamp(46px, 6.4vw, 88px);
+  --t-final: clamp(42px, 6vw, 80px);
+}
+
+/* ================================================================== hero */
+/* Su desktop la scena resta ferma per due schermate e mezza: la camera gira
+   intorno alla bilancia. Su mobile è un hero normale che scorre. */
 .lp-intro { position: relative; }
 .lp-hero {
   position: sticky;
@@ -16,17 +26,6 @@
 }
 @media (min-width: 981px) and (prefers-reduced-motion: no-preference) {
   .lp-intro { height: 260vh; }
-}
-.lp-hero-main {
-  position: relative;
-  z-index: 1;
-  flex: 1;
-  display: flex;
-  align-items: center;
-  width: 100%;
-  max-width: var(--lp-wrap);
-  margin: 0 auto;
-  padding: 128px var(--lp-pad) 40px;
 }
 
 .lp-hero-bg { position: absolute; inset: 0; z-index: 0; }
@@ -41,25 +40,34 @@
     linear-gradient(180deg, rgba(10, 14, 11, 0.55) 0%, transparent 25%, transparent 72%, rgba(10, 14, 11, 0.85) 100%);
 }
 
-.lp-hero-copy { max-width: 560px; }
+.lp-hero-main {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: var(--lp-wrap);
+  margin: 0 auto;
+  padding: 140px var(--lp-pad) 48px;
+}
 
+.lp-hero-copy { max-width: 620px; }
 .lp-hero h1 {
-  font-size: clamp(2.7rem, 5.6vw, 5.2rem);
+  font-size: var(--t-h1);
   font-weight: 500;
   line-height: 0.98;
   letter-spacing: -0.04em;
   text-wrap: balance;
 }
 .lp-hero h1 .lp-sage { color: var(--lp-accent); }
-
 .lp-lede {
-  max-width: 42ch;
+  max-width: 38ch;
   margin-top: 24px;
   color: var(--lp-text-2);
-  font-size: 18px;
-  line-height: 1.6;
+  font-size: var(--t-lead);
+  line-height: 1.5;
 }
-
 .lp-actions {
   display: flex;
   flex-wrap: wrap;
@@ -73,12 +81,12 @@
 .lp-stage-mount { position: absolute; inset: 0; }
 .lp-stage canvas { display: block; }
 
-/* Se WebGL non c'è (o è disattivato) resta il marchio, non un buco nero. */
+/* Se WebGL non c'è resta il marchio, non un buco nero. */
 .lp-stage-fallback {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: clamp(160px, 26vw, 260px);
+  width: 240px;
   height: auto;
   transform: translate(-50%, -50%);
   color: var(--lp-accent);
@@ -86,7 +94,7 @@
 }
 .lp-stage:has(canvas) .lp-stage-fallback { display: none; }
 
-/* ------------------------------------------------------------- calcolatore */
+/* ---------------------------------------------------------- calcolatore */
 .lp-split {
   position: relative;
   z-index: 1;
@@ -94,17 +102,13 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 20px 24px;
-  max-width: var(--lp-wrap);
   width: 100%;
+  max-width: var(--lp-wrap);
   margin: 0 auto;
   padding: 20px var(--lp-pad);
   border-top: 1px solid var(--lp-line);
 }
-.lp-split-fields {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-}
+.lp-split-fields { display: flex; align-items: center; gap: 16px; }
 .lp-split label {
   display: flex;
   align-items: baseline;
@@ -131,16 +135,121 @@
 .lp-split output {
   margin-left: auto;
   color: var(--lp-accent);
-  font-size: clamp(20px, 2.4vw, 28px);
+  font-size: 28px;
   font-weight: 500;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
 .lp-split output.is-invalid { color: var(--lp-muted); font-size: 14px; font-weight: 400; }
 
-/* --------------------------------------------------------------- chiusura */
+/* ============================================================== sezioni */
+.lp-section {
+  max-width: var(--lp-wrap);
+  margin: 0 auto;
+  padding: var(--lp-section) var(--lp-pad);
+  border-top: 1px solid var(--lp-line);
+}
+
+.lp-head { max-width: 760px; margin-bottom: 40px; }
+@media (min-width: 981px) {
+  .lp-head { margin-bottom: 64px; }
+}
+.lp-eyebrow {
+  margin-bottom: 12px;
+  color: var(--lp-accent);
+  font-size: 13px;
+  font-weight: 500;
+}
+.lp-head h2 {
+  font-size: var(--t-h2);
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.lp-head p { margin-top: 16px; max-width: 56ch; color: var(--lp-text-2); }
+
+/* ---------------------------------------------------------- come funziona */
+/* Righe, non tre card uguali: ogni passo è una voce di un registro. */
+.lp-steps { border-top: 1px solid var(--lp-line); }
+.lp-step {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 24px;
+  align-items: start;
+  padding: 32px 0;
+  border-bottom: 1px solid var(--lp-line);
+}
+.lp-step svg { width: 24px; height: 24px; color: var(--lp-accent); }
+.lp-step h3 {
+  font-size: var(--t-h3);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.lp-step p { max-width: 52ch; color: var(--lp-text-2); font-size: 15px; }
+
+/* ---------------------------------------------------------------- fatti */
+.lp-facts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--lp-line);
+  border-bottom: 1px solid var(--lp-line);
+}
+.lp-fact { padding: 32px 0; }
+.lp-fact + .lp-fact { border-left: 1px solid var(--lp-line); padding-left: 32px; }
+.lp-fact b {
+  display: block;
+  font-size: clamp(28px, 3.4vw, 40px);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+.lp-fact span { color: var(--lp-muted); font-size: 14px; }
+
+/* ------------------------------------------------------- prodotto vero */
+.lp-shot {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--lp-line);
+  border-radius: var(--lp-radius);
+  background: var(--lp-surface);
+}
+.lp-shot img { display: block; width: 100%; height: auto; }
+.lp-shot figcaption {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px;
+  border-top: 1px solid var(--lp-line);
+  color: var(--lp-muted);
+  font-size: 13px;
+}
+.lp-shot figcaption a { color: var(--lp-accent); text-decoration: none; }
+.lp-shot figcaption a:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+/* ------------------------------------------------------------------ faq */
+.lp-faq { border-top: 1px solid var(--lp-line); }
+.lp-faq details { padding: 16px 0; border-bottom: 1px solid var(--lp-line); }
+.lp-faq summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-height: 44px;
+  list-style: none;
+  cursor: pointer;
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.lp-faq summary::-webkit-details-marker { display: none; }
+.lp-faq summary::after { content: "+"; color: var(--lp-accent); font-size: 22px; font-weight: 400; }
+.lp-faq details[open] summary::after { content: "\2212"; }
+.lp-faq details p { max-width: 70ch; padding: 4px 0 8px; color: var(--lp-text-2); font-size: 15px; }
+
+/* ------------------------------------------------------------- chiusura */
 .lp-final {
-  position: relative;
   max-width: var(--lp-wrap);
   margin: 0 auto;
   padding: var(--lp-section) var(--lp-pad);
@@ -148,7 +257,7 @@
 }
 .lp-final h2 {
   max-width: 16ch;
-  font-size: clamp(2.6rem, 6vw, 5rem);
+  font-size: var(--t-final);
   font-weight: 500;
   line-height: 0.98;
   letter-spacing: -0.045em;
@@ -192,6 +301,10 @@
       linear-gradient(180deg, rgba(10, 14, 11, 0.72) 0%, rgba(10, 14, 11, 0.4) 38%, transparent 58%, rgba(10, 14, 11, 0.9) 100%),
       linear-gradient(90deg, rgba(10, 14, 11, 0.55) 0%, transparent 80%);
   }
+  .lp-step { grid-template-columns: 32px minmax(0, 1fr); gap: 16px; }
+  .lp-step p { grid-column: 2; }
+  .lp-facts { grid-template-columns: 1fr; }
+  .lp-fact + .lp-fact { border-left: 0; border-top: 1px solid var(--lp-line); padding-left: 0; }
 }
 
 @media (max-width: 640px) {

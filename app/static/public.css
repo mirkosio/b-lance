@@ -1,6 +1,7 @@
 /* Fondamento delle pagine pubbliche - sistema "stage".
    Inchiostro profondo, crema, salvia come unico accento.
-   Lo caricano la landing e le pagine informative; ognuna aggiunge il suo CSS. */
+   Contiene solo ciò che condividono landing e pagine informative:
+   token, base, testata, bottoni, footer. Il resto sta nei CSS di pagina. */
 
 body.landing,
 body.info-page {
@@ -28,6 +29,11 @@ body.info-page {
   font-size: 16px;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+}
+
+@media (min-width: 981px) {
+  body.landing,
+  body.info-page { --lp-section: 128px; }
 }
 
 body.landing main.wrap,
@@ -63,12 +69,6 @@ body.info-page :focus-visible {
   border-radius: 4px;
 }
 
-/* Su schermo grande le sezioni respirano di più, sempre su griglia 4. */
-@media (min-width: 981px) {
-  body.landing,
-  body.info-page { --lp-section: 128px; }
-}
-
 /* ---------------------------------------------------------------- testata */
 .lp-nav {
   position: absolute;
@@ -94,17 +94,14 @@ body.info-page :focus-visible {
 .lp-brand svg { width: 20px; height: 20px; color: var(--lp-accent); }
 .lp-brand .hyphen { color: var(--lp-accent); }
 
-.lp-nav-links {
-  display: flex;
-  gap: 24px;
-}
+.lp-nav-links { display: flex; gap: 24px; }
 .lp-nav-links a {
   color: var(--lp-text-2);
   font-size: 14px;
   text-decoration: none;
   transition: color 160ms ease;
 }
-.lp-nav-links a:hover { color: var(--lp-text); }
+.lp-nav-links a:hover,
 .lp-nav-links a[aria-current="page"] { color: var(--lp-text); }
 
 .lp-nav-actions {
@@ -133,13 +130,13 @@ body.info-page :focus-visible {
 .lp-menu summary:hover { color: var(--lp-text); }
 .lp-menu-panel {
   position: absolute;
-  top: 42px;
+  top: 40px;
   left: 0;
   z-index: 30;
   display: grid;
   gap: 2px;
-  min-width: 190px;
-  padding: 10px;
+  min-width: 192px;
+  padding: 8px;
   border: 1px solid var(--lp-line);
   border-radius: 12px;
   background: var(--lp-surface);
@@ -185,129 +182,18 @@ body.info-page :focus-visible {
 
 .lp-btn-sm { min-height: 36px; padding: 0 16px; font-size: 14px; }
 
-/* --------------------------------------------------------------- sezioni */
-.lp-section {
-  max-width: var(--lp-wrap);
-  margin: 0 auto;
-  padding: var(--lp-section) var(--lp-pad);
-  border-top: 1px solid var(--lp-line);
-}
-
-.lp-head { max-width: 760px; margin-bottom: 40px; }
-@media (min-width: 981px) {
-  .lp-head { margin-bottom: 64px; }
-}
-.lp-eyebrow {
-  margin-bottom: 14px;
-  color: var(--lp-accent);
-  font-size: 13px;
-  font-weight: 500;
-}
-.lp-head h2 {
-  font-size: clamp(2rem, 4.2vw, 3.6rem);
-  font-weight: 500;
-  line-height: 1.04;
-  letter-spacing: -0.035em;
-  text-wrap: balance;
-}
-.lp-head p { margin-top: 16px; max-width: 56ch; color: var(--lp-text-2); }
-
-/* passaggi */
-.lp-steps {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
-}
-.lp-step {
-  padding: 24px;
-  border: 1px solid var(--lp-line);
-  border-radius: var(--lp-radius);
-  background: var(--lp-surface);
-}
-.lp-step svg { width: 24px; height: 24px; color: var(--lp-accent); }
-.lp-step h3 {
-  margin: 16px 0 8px;
-  font-size: 19px;
-  font-weight: 500;
-  letter-spacing: -0.015em;
-}
-.lp-step p { color: var(--lp-text-2); font-size: 15px; }
-
-/* schermata vera del prodotto */
-.lp-shot {
-  margin: 0;
-  border: 1px solid var(--lp-line);
-  border-radius: var(--lp-radius);
-  overflow: hidden;
-  background: var(--lp-surface);
-}
-.lp-shot img { display: block; width: 100%; height: auto; }
-.lp-shot figcaption {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 16px;
-  border-top: 1px solid var(--lp-line);
-  color: var(--lp-muted);
-  font-size: 13px;
-}
-.lp-shot figcaption a { color: var(--lp-accent); text-decoration: none; }
-.lp-shot figcaption a:hover { text-decoration: underline; text-underline-offset: 4px; }
-
-/* fatti */
-.lp-facts {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  border-top: 1px solid var(--lp-line);
-  border-bottom: 1px solid var(--lp-line);
-}
-.lp-fact { padding: 32px 0; }
-.lp-fact + .lp-fact {
-  border-left: 1px solid var(--lp-line);
-  padding-left: 32px;
-}
-.lp-fact b {
-  display: block;
-  font-size: clamp(28px, 3.4vw, 40px);
-  font-weight: 500;
-  letter-spacing: -0.03em;
-  line-height: 1.1;
-  font-variant-numeric: tabular-nums;
-}
-.lp-fact span { color: var(--lp-muted); font-size: 14px; }
-
-/* FAQ */
-.lp-faq { border-top: 1px solid var(--lp-line); }
-.lp-faq details { border-bottom: 1px solid var(--lp-line); padding: 16px 0; }
-.lp-faq summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px;
-  min-height: 44px;
-  cursor: pointer;
-  list-style: none;
-  font-size: 18px;
-  font-weight: 500;
-  letter-spacing: -0.01em;
-}
-.lp-faq summary::-webkit-details-marker { display: none; }
-.lp-faq summary::after { content: "+"; color: var(--lp-accent); font-size: 22px; font-weight: 400; }
-.lp-faq details[open] summary::after { content: "\2212"; }
-.lp-faq details p { max-width: 70ch; padding: 4px 0 8px; color: var(--lp-text-2); font-size: 15px; }
-
 /* ---------------------------------------------------------------- footer */
 body.landing .footer,
 body.info-page .footer {
-  background: var(--lp-bg);
-  color: var(--lp-text);
-  border-top: 1px solid var(--lp-line);
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.6fr);
   gap: 48px;
-  padding: 56px var(--lp-pad) 40px;
   max-width: var(--lp-wrap);
   margin: 0 auto;
+  padding: 56px var(--lp-pad) 40px;
+  border-top: 1px solid var(--lp-line);
+  background: var(--lp-bg);
+  color: var(--lp-text);
 }
 body.landing .footer .brand-lockup,
 body.info-page .footer .brand-lockup { display: block; height: 28px; fill: var(--lp-text); }
@@ -337,9 +223,6 @@ body.info-page .footer-note {
 @media (max-width: 980px) {
   .lp-nav-links { display: none; }
   .lp-menu { display: block; }
-  .lp-steps { grid-template-columns: 1fr; }
-  .lp-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .lp-fact:nth-child(3) { border-left: 0; }
   body.landing .footer,
   body.info-page .footer { grid-template-columns: 1fr; }
 }
@@ -347,8 +230,6 @@ body.info-page .footer-note {
 @media (max-width: 640px) {
   .lp-nav { gap: 12px; padding-top: 16px; }
   .lp-nav-actions .lp-login { display: none; }
-  .lp-facts { grid-template-columns: 1fr; }
-  .lp-fact + .lp-fact { border-left: 0; border-top: 1px solid var(--lp-line); padding-left: 0; }
   body.landing .footer-cols,
   body.info-page .footer-cols { grid-template-columns: 1fr 1fr; }
 }
