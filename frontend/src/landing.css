@@ -7,9 +7,9 @@ body.landing {
   --t-base: 16px;
   --t-lead: 20px;
   --t-h3: 22px;
-  --t-h2: clamp(30px, 3.6vw, 44px);
-  --t-h1: clamp(46px, 6.4vw, 88px);
-  --t-final: clamp(42px, 6vw, 80px);
+  --t-h2: clamp(34px, 4.6vw, 60px);
+  --t-h1: clamp(52px, 8.6vw, 136px);
+  --t-final: clamp(46px, 7vw, 104px);
 }
 
 /* ================================================================== hero */
@@ -61,6 +61,9 @@ body.landing {
   text-wrap: balance;
 }
 .lp-hero h1 .lp-sage { color: var(--lp-accent); }
+.lp-hero h1 .lp-line { display: block; overflow: hidden; }
+.lp-hero h1 .lp-line > span { display: inline-block; }
+[data-magnetic] { transition: transform 260ms var(--lp-ease); }
 .lp-lede {
   max-width: 38ch;
   margin-top: 24px;
@@ -158,6 +161,123 @@ body.landing {
   border-top: 1px solid var(--lp-line);
 }
 
+/* ------------------------------------------------------------------ loader */
+/* Breve sipario di marca mentre arriva il chunk 3D. Massimo 900 ms, poi via. */
+.lp-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  background: var(--lp-bg);
+  transition: opacity 420ms var(--lp-ease), visibility 420ms;
+}
+.lp-loader.is-done { opacity: 0; visibility: hidden; }
+.lp-loader-brand { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; }
+.lp-loader-brand i { color: var(--lp-accent); font-style: normal; }
+.lp-loader-line { width: min(240px, 50vw); height: 1px; background: var(--lp-line); overflow: hidden; }
+.lp-loader-line span { display: block; width: 100%; height: 100%; background: var(--lp-accent); transform: scaleX(0); transform-origin: left center; }
+.lp-loader-pct { color: var(--lp-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+
+/* ------------------------------------------------------------------ cursore */
+.lp-cursor,
+.lp-cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 100;
+  pointer-events: none;
+  border-radius: 50%;
+  will-change: transform;
+}
+.lp-cursor { width: 6px; height: 6px; margin: -3px 0 0 -3px; background: var(--lp-accent); }
+.lp-cursor-ring {
+  width: 34px;
+  height: 34px;
+  margin: -17px 0 0 -17px;
+  border: 1px solid var(--lp-line-strong);
+  transition: width 180ms ease, height 180ms ease, margin 180ms ease, border-color 180ms ease;
+}
+.lp-cursor-ring.is-active {
+  width: 52px;
+  height: 52px;
+  margin: -26px 0 0 -26px;
+  border-color: var(--lp-accent);
+}
+@media (hover: hover) and (pointer: fine) {
+  body.landing.has-cursor,
+  body.landing.has-cursor a,
+  body.landing.has-cursor button,
+  body.landing.has-cursor summary { cursor: none; }
+  body.landing.has-cursor input { cursor: text; }
+}
+
+/* ------------------------------------------------------------------ marquee */
+.lp-marquee {
+  overflow: hidden;
+  border-top: 1px solid var(--lp-line);
+  border-bottom: 1px solid var(--lp-line);
+  padding: 18px 0;
+  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+}
+.lp-marquee-track {
+  display: flex;
+  gap: 48px;
+  width: max-content;
+  animation: lp-marquee 42s linear infinite;
+}
+.lp-marquee:hover .lp-marquee-track { animation-play-state: paused; }
+.lp-marquee span {
+  color: var(--lp-muted);
+  font-size: 15px;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.lp-marquee span b { color: var(--lp-text-2); font-weight: 500; }
+@keyframes lp-marquee {
+  to { transform: translateX(-50%); }
+}
+
+/* ------------------------------------------------- capitolo orizzontale */
+.lp-hsteps-pin {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 48px;
+  min-height: 100svh;
+  padding: var(--lp-section) 0;
+  overflow: hidden;
+}
+.lp-hsteps .lp-head { max-width: var(--lp-wrap); width: 100%; margin: 0 auto; padding: 0 var(--lp-pad); }
+.lp-hsteps-track {
+  display: flex;
+  gap: 24px;
+  width: max-content;
+  padding: 0 var(--lp-pad);
+}
+.lp-hstep {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  width: min(520px, 72vw);
+  min-height: 340px;
+  padding: 32px;
+  border: 1px solid var(--lp-line);
+  border-radius: var(--lp-radius);
+  background: var(--lp-surface);
+}
+.lp-hstep-index { color: var(--lp-accent); font-size: 14px; font-weight: 500; }
+.lp-hstep svg { width: 28px; height: 28px; margin-top: 28px; color: var(--lp-accent); }
+.lp-hstep h3 { margin-top: auto; padding-top: 32px; font-size: clamp(24px, 2.6vw, 34px); font-weight: 500; letter-spacing: -0.025em; }
+.lp-hstep p { margin-top: 10px; max-width: 40ch; color: var(--lp-text-2); font-size: 16px; }
+
+/* reveal a maschera per i titoli */
+.lp-mask { display: inline-block; overflow: hidden; vertical-align: top; }
+.lp-mask > span { display: inline-block; }
+
 .lp-head { max-width: 760px; margin-bottom: 40px; }
 @media (min-width: 981px) {
   .lp-head { margin-bottom: 64px; }
@@ -178,23 +298,7 @@ body.landing {
 .lp-head p { margin-top: 16px; max-width: 56ch; color: var(--lp-text-2); }
 
 /* ---------------------------------------------------------- come funziona */
-/* Righe, non tre card uguali: ogni passo è una voce di un registro. */
-.lp-steps { border-top: 1px solid var(--lp-line); }
-.lp-step {
-  display: grid;
-  grid-template-columns: 40px minmax(0, 0.9fr) minmax(0, 1.1fr);
-  gap: 24px;
-  align-items: start;
-  padding: 32px 0;
-  border-bottom: 1px solid var(--lp-line);
-}
-.lp-step svg { width: 24px; height: 24px; color: var(--lp-accent); }
-.lp-step h3 {
-  font-size: var(--t-h3);
-  font-weight: 500;
-  letter-spacing: -0.02em;
-}
-.lp-step p { max-width: 52ch; color: var(--lp-text-2); font-size: 15px; }
+/* Il capitolo orizzontale vive sopra: qui resta solo la griglia dei fatti. */
 
 /* ---------------------------------------------------------------- fatti */
 .lp-facts {
@@ -309,8 +413,10 @@ body.landing {
       linear-gradient(180deg, rgba(10, 14, 11, 0.72) 0%, rgba(10, 14, 11, 0.4) 38%, transparent 58%, rgba(10, 14, 11, 0.9) 100%),
       linear-gradient(90deg, rgba(10, 14, 11, 0.55) 0%, transparent 80%);
   }
-  .lp-step { grid-template-columns: 32px minmax(0, 1fr); gap: 16px; }
-  .lp-step p { grid-column: 2; }
+  /* Niente pin su mobile: il capitolo torna una lista verticale. */
+  .lp-hsteps-pin { min-height: 0; padding: var(--lp-section) 0; gap: 32px; }
+  .lp-hsteps-track { flex-direction: column; width: auto; padding: 0 var(--lp-pad); }
+  .lp-hstep { width: 100%; min-height: 0; }
   .lp-facts { grid-template-columns: 1fr; }
   .lp-fact + .lp-fact { border-left: 0; border-top: 1px solid var(--lp-line); padding-left: 0; }
 }

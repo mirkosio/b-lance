@@ -62,39 +62,155 @@ if (!reduce) {
       });
     });
 
-    // Landing: una sola entrata breve per il testo dell'hero.
-    gsap.from('.lp-hero h1, .lp-lede, .lp-actions', {
-      opacity: 0,
-      y: 24,
-      duration: 0.8,
-      stagger: 0.08,
-      ease: 'power2.out',
-      delay: 0.1,
-    });
-
-    // Firma: la linea si livella quando la si incontra.
-    const level = document.querySelector('.lp-level');
-    if (level) {
-      ScrollTrigger.create({
-        trigger: level,
-        start: 'top 92%',
-        once: true,
-        onEnter: () => level.classList.add('is-level'),
+    // Landing: entrata dell'hero e dettagli "da sito grosso", tutti brevi.
+    if (document.body.classList.contains('landing')) {
+      gsap.from('.lp-hero h1 .lp-line > span', {
+        yPercent: 112,
+        duration: 0.9,
+        stagger: 0.1,
+        ease: 'power3.out',
+        delay: 0.15,
       });
-    }
-
-    // Hero pinnato: lo scroll muove la camera della bilancia. Il progresso
-    // passa da una variabile globale, così la scena 3D non rifà React a ogni pixel.
-    const intro = document.querySelector('.lp-intro');
-    if (intro && window.matchMedia('(min-width: 981px)').matches) {
-      window.__blProgress = 0;
-      ScrollTrigger.create({
-        trigger: intro,
-        start: 'top top',
-        end: 'bottom bottom',
-        onUpdate: (self) => { window.__blProgress = self.progress; },
-        onLeaveBack: () => { window.__blProgress = 0; },
+      gsap.from('.lp-lede, .lp-actions', {
+        opacity: 0,
+        y: 20,
+        duration: 0.7,
+        stagger: 0.08,
+        ease: 'power2.out',
+        delay: 0.35,
       });
+
+      // Titoli di sezione: parole mascherate che salgono all'ingresso.
+      document.querySelectorAll('.lp-head h2').forEach((heading) => {
+        const words = heading.textContent.trim().split(/\s+/);
+        heading.textContent = '';
+        const inner = words.map((word, i) => {
+          const mask = document.createElement('span');
+          mask.className = 'lp-mask';
+          const span = document.createElement('span');
+          span.textContent = word;
+          mask.appendChild(span);
+          heading.appendChild(mask);
+          if (i < words.length - 1) heading.appendChild(document.createTextNode(' '));
+          return span;
+        });
+        gsap.from(inner, {
+          yPercent: 112,
+          duration: 0.85,
+          stagger: 0.045,
+          ease: 'power3.out',
+          scrollTrigger: { trigger: heading, start: 'top 88%', once: true },
+        });
+      });
+
+      // Numeri dei fatti: contano quando entrano. Il testo vero resta nel
+      // markup finché il trigger non parte, così senza JS non si legge "0".
+      document.querySelectorAll('.lp-fact b').forEach((el) => {
+        const end = parseInt(el.textContent, 10) || 0;
+        const state = { value: 0 };
+        gsap.to(state, {
+          value: end,
+          duration: 1.2,
+          ease: 'power2.out',
+          scrollTrigger: { trigger: el, start: 'top 92%', once: true },
+          onUpdate: () => { el.textContent = String(Math.round(state.value)); },
+        });
+      });
+
+      // Bottoni magnetici: seguono il puntatore e tornano al loro posto.
+      document.querySelectorAll('[data-magnetic]').forEach((el) => {
+        el.addEventListener('pointermove', (event) => {
+          const rect = el.getBoundingClientRect();
+          const x = (event.clientX - rect.left - rect.width / 2) * 0.26;
+          const y = (event.clientY - rect.top - rect.height / 2) * 0.26;
+          el.style.transform = `translate(${x}px, ${y}px)`;
+        });
+        el.addEventListener('pointerleave', () => { el.style.transform = ''; });
+      });
+
+      // Cursore a due pezzi, solo con puntatore fine.
+      if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+        const dot = document.createElement('div');
+        dot.className = 'lp-cursor';
+        const ring = document.createElement('div');
+        ring.className = 'lp-cursor-ring';
+        document.body.append(dot, ring);
+        document.body.classList.add('has-cursor');
+        let x = window.innerWidth / 2;
+        let y = window.innerHeight / 2;
+        let rx = x;
+        let ry = y;
+        const onMove = (event) => {
+          x = event.clientX;
+          y = event.clientY;
+          dot.style.transform = `translate(${x}px, ${y}px)`;
+        };
+        const onOver = (event) => {
+          ring.classList.toggle('is-active', !!event.target.closest('a, button, input, summary'));
+        };
+        const loop = () => {
+          rx += (x - rx) * 0.16;
+          ry += (y - ry) * 0.16;
+          ring.style.transform = `translate(${rx}px, ${ry}px)`;
+          requestAnimationFrame(loop);
+        };
+        requestAnimationFrame(loop);
+        window.addEventListener('pointermove', onMove, { passive: true });
+        document.addEventListener('pointerover', onOver, { passive: true });
+      }
+
+      // Capitolo orizzontale: pinna e scorre di lato solo su desktop.
+      const track = document.getElementById('hsteps-track');
+      const chapter = document.querySelector('.lp-hsteps');
+      if (track && chapter) {
+        const mm = gsap.matchMedia();
+        mm.add('(min-width: 901px)', () => {
+          const distance = () => Math.max(0, track.scrollWidth - document.documentElement.clientWidth + 48);
+          const tween = gsap.to(track, {
+            x: () => -distance(),
+            ease: 'none',
+            scrollTrigger: {
+              trigger: chapter,
+              start: 'top top',
+              end: () => `+=${distance()}`,
+              pin: true,
+              scrub: 0.8,
+              anticipatePin: 1,
+              invalidateOnRefresh: true,
+            },
+          });
+          return () => {
+            tween.scrollTrigger?.kill();
+            tween.kill();
+            gsap.set(track, { x: 0 });
+          };
+        });
+      }
+
+      // Firma: la linea si livella quando la si incontra.
+      const level = document.querySelector('.lp-level');
+      if (level) {
+        ScrollTrigger.create({
+          trigger: level,
+          start: 'top 92%',
+          once: true,
+          onEnter: () => level.classList.add('is-level'),
+        });
+      }
+
+      // Hero pinnato: lo scroll muove la camera della bilancia. Il progresso
+      // passa da una variabile globale, così la scena 3D non rifà React a ogni pixel.
+      const intro = document.querySelector('.lp-intro');
+      if (intro && window.matchMedia('(min-width: 981px)').matches) {
+        window.__blProgress = 0;
+        ScrollTrigger.create({
+          trigger: intro,
+          start: 'top top',
+          end: 'bottom bottom',
+          onUpdate: (self) => { window.__blProgress = self.progress; },
+          onLeaveBack: () => { window.__blProgress = 0; },
+        });
+      }
     }
 
     /* Pagine pubbliche editoriali: la testata si compone in sequenza, poi i

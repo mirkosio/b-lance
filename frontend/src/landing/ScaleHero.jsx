@@ -198,8 +198,13 @@ function Scale({ total, people, reduced }) {
   const entrance = useRef(reduced ? 1 : 0);
 
   // Ogni cambio di importo o persone dà un colpo alla bilancia:
-  // oscilla e si livella da sola, come una vera.
+  // oscilla e si livella da sola, come una vera. Al primo caricamento no.
+  const firstRun = useRef(true);
   useEffect(() => {
+    if (firstRun.current) {
+      firstRun.current = false;
+      return;
+    }
     if (!reduced) spring.current.velocity += 3.4;
   }, [total, people, reduced]);
 
@@ -243,10 +248,10 @@ function Scale({ total, people, reduced }) {
     // sull'aspetto del canvas, così la bilancia non esce mai dal frame.
     const halfH = Math.tan((state.camera.fov * Math.PI) / 360);
     const halfW = halfH * state.camera.aspect;
-    const fit = Math.max(1.0 / halfH, 1.65 / halfW) * 1.1;
+    const fit = Math.max(1.0 / halfH, 1.8 / halfW) * 1.1;
     const orbit = Math.sin(progress * Math.PI);
     state.camera.position.set(orbit * 0.5, 1.15 - progress * 0.08, fit + orbit * 0.25);
-    state.camera.lookAt(-0.4, 0.2, 0);
+    state.camera.lookAt(0, 0.2, 0);
   });
 
   const coins = Math.min(people, 7);
@@ -272,7 +277,7 @@ function Scale({ total, people, reduced }) {
   });
 
   return (
-    <group ref={root} position={[0, -0.55, 0]}>
+    <group ref={root} position={[0.5, -0.55, 0]}>
       {/* basamento e colonna */}
       <mesh position={[0, 0.03, 0]}>
         <cylinderGeometry args={[0.55, 0.62, 0.06, 64]} />
