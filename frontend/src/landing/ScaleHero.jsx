@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Canvas, useFrame } from '@react-three/fiber';
-import { Environment, Lightformer } from '@react-three/drei';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 
 // Il calcolatore (Jinja, sotto la scena) manda un evento quando cambia:
@@ -69,7 +68,7 @@ function Pan({ children }) {
 }
 
 // Polvere sospesa: pochi punti additivi, girano lenti. Niente loop che distrae.
-function Dust() {
+function Dust({ reduced }) {
   const points = useRef();
   const positions = useMemo(() => {
     const array = new Float32Array(160 * 3);
@@ -81,7 +80,7 @@ function Dust() {
     return array;
   }, []);
   useFrame((state, delta) => {
-    if (!points.current) return;
+    if (!points.current || reduced) return;
     points.current.rotation.y += delta * 0.02;
     points.current.position.y = Math.sin(state.clock.elapsedTime * 0.15) * 0.05;
   });
@@ -105,7 +104,7 @@ function Dust() {
 
 // Cose del gruppo che galleggiano intorno alla bilancia: monete e scontrini.
 // Sono i simboli dell'app (soldi e spese), non decorazione a caso.
-function FloatingCoins() {
+function FloatingCoins({ reduced }) {
   const group = useRef();
   const bits = useMemo(
     () => Array.from({ length: 11 }, (_, i) => ({
@@ -119,7 +118,7 @@ function FloatingCoins() {
     [],
   );
   useFrame((state) => {
-    if (!group.current) return;
+    if (!group.current || reduced) return;
     const time = state.clock.elapsedTime;
     group.current.children.forEach((bit, i) => {
       const c = bits[i];
@@ -152,6 +151,39 @@ function FloatingCoins() {
       ))}
     </group>
   );
+}
+
+// Ambiente luci costruito in locale con pannelli emissivi e PMREM:
+// fa rimbalzare la salvia sul metallo senza scaricare nessun HDR.
+function StudioEnvironment() {
+  const { scene, gl } = useThree();
+  useEffect(() => {
+    const pmrem = new THREE.PMREMGenerator(gl);
+    const room = new THREE.Scene();
+    const panels = [
+      { color: '#f4efe6', intensity: 3, position: [0, 3, 2], scale: [8, 3, 1], rotationY: 0 },
+      { color: '#9dc3aa', intensity: 1.4, position: [-4, 1, 1], scale: [5, 2, 1], rotationY: Math.PI / 2 },
+      { color: '#3d5145', intensity: 0.8, position: [4, 0.5, -1], scale: [5, 2, 1], rotationY: -Math.PI / 2 },
+    ];
+    panels.forEach(({ color, intensity, position, scale, rotationY }) => {
+      const panel = new THREE.Mesh(
+        new THREE.PlaneGeometry(1, 1),
+        new THREE.MeshBasicMaterial({ color: new THREE.Color(color).multiplyScalar(intensity) }),
+      );
+      panel.position.set(...position);
+      panel.scale.set(...scale);
+      panel.rotation.y = rotationY;
+      room.add(panel);
+    });
+    const envMap = pmrem.fromScene(room, 0.04).texture;
+    scene.environment = envMap;
+    return () => {
+      scene.environment = null;
+      envMap.dispose();
+      pmrem.dispose();
+    };
+  }, [scene, gl]);
+  return null;
 }
 
 function Scale({ total, people, reduced }) {
@@ -329,23 +361,18 @@ export default function ScaleHero({ reduced = false }) {
   return (
     <div className="lp-stage-canvas" ref={host}>
       <Canvas
-        dpr={[1, 1.75]}
+        dpr={[1, 1.5]}
         frameloop={active ? 'always' : 'never'}
         camera={{ position: [0, 1.15, 4.4], fov: 32 }}
-        gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
+        gl={{ antialias: false, alpha: true, powerPreference: 'high-performance', stencil: false }}
       >
         <ambientLight intensity={0.4} />
         <directionalLight position={[3, 5, 2]} intensity={1.6} color="#fff6ea" />
         <pointLight position={[-3.5, 1.5, -2]} intensity={22} color="#9dc3aa" distance={14} />
         <Scale total={split.total} people={split.people} reduced={reduced} />
-        <Dust />
-        <FloatingCoins />
-        {/* ambiente costruito in locale: nessun HDR da scaricare */}
-        <Environment resolution={128}>
-          <Lightformer intensity={3} position={[0, 3, 2]} scale={[8, 3, 1]} color="#f4efe6" />
-          <Lightformer intensity={1.4} position={[-4, 1, 1]} rotation-y={Math.PI / 2} scale={[5, 2, 1]} color="#9dc3aa" />
-          <Lightformer intensity={0.8} position={[4, 0.5, -1]} rotation-y={-Math.PI / 2} scale={[5, 2, 1]} color="#3d5145" />
-        </Environment>
+        <Dust reduced={reduced} />
+        <FloatingCoins reduced={reduced} />
+        <StudioEnvironment />
       </Canvas>
     </div>
   );

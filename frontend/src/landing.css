@@ -79,7 +79,15 @@ body.landing {
 .lp-stage { position: absolute; inset: 0; }
 .lp-stage-canvas { position: absolute; inset: 0; }
 .lp-stage-mount { position: absolute; inset: 0; }
-.lp-stage canvas { display: block; }
+.lp-stage canvas {
+  display: block;
+  /* La scena arriva dopo il chunk 3D: entra in dissolvenza, senza stacco. */
+  animation: lp-canvas-in 600ms var(--lp-ease) both;
+}
+@keyframes lp-canvas-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
 
 /* Se WebGL non c'è resta il marchio, non un buco nero. */
 .lp-stage-fallback {

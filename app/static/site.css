@@ -282,6 +282,8 @@
 @media (max-width: 900px) {
   .example { grid-template-columns: 1fr; }
   .content-grid { grid-template-columns: 1fr; }
-  .aside { position: static; order: -1; }
+  /* Su mobile l'indice è rumore: le sezioni sono già in fila. */
+  .aside { position: static; order: 1; }
+  .toc { display: none; }
   .info-grid { grid-template-columns: 1fr; }
 }
