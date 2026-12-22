@@ -262,6 +262,17 @@ body.landing {
 }
 .lp-final .lp-actions { margin-top: 36px; justify-content: center; }
 
+/* editorial.css azzera i margini con body.site-v2 (specificità più alta):
+   la landing li riprende con il suo prefisso. */
+body.landing .lp-lede { margin: 20px auto 0; }
+body.landing .lp-head p { margin: 16px auto 0; }
+body.landing .lp-eyebrow { margin-bottom: 12px; }
+body.landing .lp-final h2 { margin: 0 auto; }
+body.landing .lp-faq details p { margin: 0 auto; }
+body.landing .lp-split { flex-direction: column; align-items: center; gap: 12px; }
+body.landing .lp-split-fields { justify-content: center; }
+body.landing .lp-split output { margin: 0; }
+
 /* ------------------------------------------------------------- responsive */
 @media (max-width: 980px) {
   .lp-hero { position: relative; }
