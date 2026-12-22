@@ -127,65 +127,6 @@ if (!reduce) {
         el.addEventListener('pointerleave', () => { el.style.transform = ''; });
       });
 
-      // Cursore a due pezzi, solo con puntatore fine.
-      if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-        const dot = document.createElement('div');
-        dot.className = 'lp-cursor';
-        const ring = document.createElement('div');
-        ring.className = 'lp-cursor-ring';
-        document.body.append(dot, ring);
-        document.body.classList.add('has-cursor');
-        let x = window.innerWidth / 2;
-        let y = window.innerHeight / 2;
-        let rx = x;
-        let ry = y;
-        const onMove = (event) => {
-          x = event.clientX;
-          y = event.clientY;
-          dot.style.transform = `translate(${x}px, ${y}px)`;
-        };
-        const onOver = (event) => {
-          ring.classList.toggle('is-active', !!event.target.closest('a, button, input, summary'));
-        };
-        const loop = () => {
-          rx += (x - rx) * 0.16;
-          ry += (y - ry) * 0.16;
-          ring.style.transform = `translate(${rx}px, ${ry}px)`;
-          requestAnimationFrame(loop);
-        };
-        requestAnimationFrame(loop);
-        window.addEventListener('pointermove', onMove, { passive: true });
-        document.addEventListener('pointerover', onOver, { passive: true });
-      }
-
-      // Capitolo orizzontale: pinna e scorre di lato solo su desktop.
-      const track = document.getElementById('hsteps-track');
-      const chapter = document.querySelector('.lp-hsteps');
-      if (track && chapter) {
-        const mm = gsap.matchMedia();
-        mm.add('(min-width: 901px)', () => {
-          const distance = () => Math.max(0, track.scrollWidth - document.documentElement.clientWidth + 48);
-          const tween = gsap.to(track, {
-            x: () => -distance(),
-            ease: 'none',
-            scrollTrigger: {
-              trigger: chapter,
-              start: 'top top',
-              end: () => `+=${distance()}`,
-              pin: true,
-              scrub: 0.8,
-              anticipatePin: 1,
-              invalidateOnRefresh: true,
-            },
-          });
-          return () => {
-            tween.scrollTrigger?.kill();
-            tween.kill();
-            gsap.set(track, { x: 0 });
-          };
-        });
-      }
-
       // Firma: la linea si livella quando la si incontra.
       const level = document.querySelector('.lp-level');
       if (level) {

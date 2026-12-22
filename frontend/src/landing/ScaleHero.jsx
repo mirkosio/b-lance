@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 
@@ -64,92 +64,6 @@ function Pan({ children }) {
       </mesh>
       {children}
     </>
-  );
-}
-
-// Polvere sospesa: pochi punti additivi, girano lenti. Niente loop che distrae.
-function Dust({ reduced }) {
-  const points = useRef();
-  const positions = useMemo(() => {
-    const array = new Float32Array(160 * 3);
-    for (let i = 0; i < 160; i += 1) {
-      array[i * 3] = (Math.random() - 0.5) * 4.4;
-      array[i * 3 + 1] = Math.random() * 2.6 - 0.4;
-      array[i * 3 + 2] = (Math.random() - 0.5) * 3.6 - 0.4;
-    }
-    return array;
-  }, []);
-  useFrame((state, delta) => {
-    if (!points.current || reduced) return;
-    points.current.rotation.y += delta * 0.02;
-    points.current.position.y = Math.sin(state.clock.elapsedTime * 0.15) * 0.05;
-  });
-  return (
-    <points ref={points}>
-      <bufferGeometry>
-        <bufferAttribute attach="attributes-position" args={[positions, 3]} />
-      </bufferGeometry>
-      <pointsMaterial
-        size={0.016}
-        color="#9dc3aa"
-        transparent
-        opacity={0.45}
-        depthWrite={false}
-        sizeAttenuation
-        blending={THREE.AdditiveBlending}
-      />
-    </points>
-  );
-}
-
-// Cose del gruppo che galleggiano intorno alla bilancia: monete e scontrini.
-// Sono i simboli dell'app (soldi e spese), non decorazione a caso.
-function FloatingCoins({ reduced }) {
-  const group = useRef();
-  const bits = useMemo(
-    () => Array.from({ length: 11 }, (_, i) => ({
-      kind: i % 3 === 2 ? 'receipt' : 'coin',
-      angle: (i / 11) * Math.PI * 2,
-      radius: 1.5 + (i % 3) * 0.3,
-      y: 0.35 + ((i * 0.37) % 1.2),
-      speed: 0.05 + (i % 4) * 0.012,
-      spin: (i % 5) * 0.4,
-    })),
-    [],
-  );
-  useFrame((state) => {
-    if (!group.current || reduced) return;
-    const time = state.clock.elapsedTime;
-    group.current.children.forEach((bit, i) => {
-      const c = bits[i];
-      const t = time * c.speed + c.angle;
-      bit.position.set(Math.cos(t) * c.radius, c.y + Math.sin(t * 2) * 0.08, Math.sin(t) * c.radius * 0.55 - 0.4);
-      bit.rotation.set(
-        c.kind === 'coin' ? Math.PI / 2 + Math.sin(t) * 0.4 : Math.sin(t) * 0.5,
-        t + c.spin,
-        c.kind === 'coin' ? 0 : Math.cos(t) * 0.4,
-      );
-    });
-  });
-  return (
-    <group ref={group}>
-      {bits.map((c, i) => (
-        <mesh key={i}>
-          {c.kind === 'coin' ? (
-            <cylinderGeometry args={[0.06, 0.06, 0.012, 24]} />
-          ) : (
-            <boxGeometry args={[0.16, 0.004, 0.11]} />
-          )}
-          <meshStandardMaterial
-            color={c.kind === 'coin' ? '#cfd6cf' : '#e9ede3'}
-            metalness={c.kind === 'coin' ? 0.8 : 0.1}
-            roughness={c.kind === 'coin' ? 0.3 : 0.7}
-            transparent
-            opacity={c.kind === 'coin' ? 0.4 : 0.28}
-          />
-        </mesh>
-      ))}
-    </group>
   );
 }
 
@@ -375,8 +289,6 @@ export default function ScaleHero({ reduced = false }) {
         <directionalLight position={[3, 5, 2]} intensity={1.6} color="#fff6ea" />
         <pointLight position={[-3.5, 1.5, -2]} intensity={22} color="#9dc3aa" distance={14} />
         <Scale total={split.total} people={split.people} reduced={reduced} />
-        <Dust reduced={reduced} />
-        <FloatingCoins reduced={reduced} />
         <StudioEnvironment />
       </Canvas>
     </div>

@@ -7,12 +7,6 @@
 
 {% block content %}
 
-<div class="lp-loader" id="lp-loader" aria-hidden="true">
-  <span class="lp-loader-brand">b<i>-</i>lance</span>
-  <span class="lp-loader-line"><span id="lp-loader-bar"></span></span>
-  <span class="lp-loader-pct" id="lp-loader-pct">0</span>
-</div>
-
 <div class="lp-intro" id="intro">
   <section class="lp-hero" id="top">
     <div class="lp-hero-bg">
@@ -52,32 +46,27 @@
   </section>
 </div>
 
-<section class="lp-hsteps" id="come">
-  <div class="lp-hsteps-pin">
-    <div class="lp-head">
-      <p class="lp-eyebrow">Come funziona</p>
-      <h2>Tre passaggi, poi il conto torna.</h2>
-    </div>
-    <div class="lp-hsteps-track" id="hsteps-track">
-      <article class="lp-hstep">
-        <span class="lp-hstep-index">01</span>
-        <svg aria-hidden="true"><use href="#i-users"></use></svg>
-        <h3>Crea il gruppo</h3>
-        <p>Un link, un codice o un username: la rubrica non si tocca.</p>
-      </article>
-      <article class="lp-hstep">
-        <span class="lp-hstep-index">02</span>
-        <svg aria-hidden="true"><use href="#i-wallet"></use></svg>
-        <h3>Aggiungi le spese</h3>
-        <p>In parti uguali, per quote o con importi esatti. Anche 125 valute diverse.</p>
-      </article>
-      <article class="lp-hstep">
-        <span class="lp-hstep-index">03</span>
-        <svg aria-hidden="true"><use href="#i-check"></use></svg>
-        <h3>Chiudi i conti</h3>
-        <p>Pochi bonifici, e i pagamenti parziali restano nello storico.</p>
-      </article>
-    </div>
+<section class="lp-section" id="come">
+  <div class="lp-head">
+    <p class="lp-eyebrow">Come funziona</p>
+    <h2>Tre passaggi, poi il conto torna.</h2>
+  </div>
+  <div class="lp-steps">
+    <article class="lp-step">
+      <svg aria-hidden="true"><use href="#i-users"></use></svg>
+      <h3>Crea il gruppo</h3>
+      <p>Un link, un codice o un username: la rubrica non si tocca.</p>
+    </article>
+    <article class="lp-step">
+      <svg aria-hidden="true"><use href="#i-wallet"></use></svg>
+      <h3>Aggiungi le spese</h3>
+      <p>In parti uguali, per quote o con importi esatti. Anche 125 valute diverse.</p>
+    </article>
+    <article class="lp-step">
+      <svg aria-hidden="true"><use href="#i-check"></use></svg>
+      <h3>Chiudi i conti</h3>
+      <p>Pochi bonifici, e i pagamenti parziali restano nello storico.</p>
+    </article>
   </div>
 </section>
 
@@ -98,21 +87,11 @@
 
 <section class="lp-section">
   <div class="lp-facts">
-    <div class="lp-fact" data-reveal><b>125</b><span>valute, ognuna nella sua unità</span></div>
-    <div class="lp-fact" data-reveal><b>0</b><span>pubblicità, cookie di tracciamento o dati venduti</span></div>
-    <div class="lp-fact" data-reveal><b>1</b><span>codice aperto, sito e app Android</span></div>
+    <div class="lp-fact"><b>125</b><span>valute, ognuna nella sua unità</span></div>
+    <div class="lp-fact"><b>0</b><span>pubblicità, cookie di tracciamento o dati venduti</span></div>
+    <div class="lp-fact"><b>1</b><span>codice aperto, sito e app Android</span></div>
   </div>
 </section>
-
-<div class="lp-marquee" aria-hidden="true">
-  <div class="lp-marquee-track">
-    {% for giro in range(2) %}
-    {% for code in ['EUR', 'USD', 'GBP', 'JPY', 'CHF', 'SEK', 'NOK', 'DKK', 'PLN', 'CZK', 'HUF', 'CAD', 'AUD', 'BRL', 'INR'] %}
-    <span><b>{{ code }}</b></span>
-    {% endfor %}
-    {% endfor %}
-  </div>
-</div>
 
 <section class="lp-section" id="domande">
   <div class="lp-head">
@@ -190,35 +169,6 @@
   total.addEventListener('input', update);
   people.addEventListener('input', update);
   update();
-})();
-
-// Sipario di marca: breve, massimo 1,2 secondi, poi la pagina resta.
-(function () {
-  var loader = document.getElementById('lp-loader');
-  if (!loader) return;
-  var bar = document.getElementById('lp-loader-bar');
-  var pct = document.getElementById('lp-loader-pct');
-  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var done = false;
-  function finish() {
-    if (done) return;
-    done = true;
-    bar.style.transform = 'scaleX(1)';
-    pct.textContent = '100';
-    loader.classList.add('is-done');
-  }
-  if (reduce) { finish(); return; }
-  var start = performance.now();
-  function tick(now) {
-    var t = Math.min(1, (now - start) / 700);
-    var eased = 1 - Math.pow(1 - t, 3);
-    bar.style.transform = 'scaleX(' + (eased * 0.92) + ')';
-    pct.textContent = String(Math.round(eased * 92));
-    if (t < 1) requestAnimationFrame(tick);
-    else finish();
-  }
-  requestAnimationFrame(tick);
-  setTimeout(finish, 1200);
 })();
 </script>
 {% endblock %}
