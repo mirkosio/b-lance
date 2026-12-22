@@ -132,17 +132,6 @@ if (!reduce) {
         el.addEventListener('pointerleave', () => { el.style.transform = ''; });
       });
 
-      // Firma: la linea si livella quando la si incontra.
-      const level = document.querySelector('.lp-level');
-      if (level) {
-        ScrollTrigger.create({
-          trigger: level,
-          start: 'top 92%',
-          once: true,
-          onEnter: () => level.classList.add('is-level'),
-        });
-      }
-
       // Hero pinnato: lo scroll muove la camera della bilancia. Il progresso
       // passa da una variabile globale, così la scena 3D non rifà React a ogni pixel.
       const intro = document.querySelector('.lp-intro');

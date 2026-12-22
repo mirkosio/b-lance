@@ -433,6 +433,35 @@ body.info-page h4 { font-family: inherit; }
 .demo-footnote { max-width: 70ch; margin-top: 40px; color: var(--lp-muted); font-size: 13.5px; }
 .demo-footnote a { color: var(--lp-accent); }
 
+/* La demo usa gli stessi materiali del resto del sito: superfici piatte,
+   filo sottile, bottoni a pillola. Niente stile "app interna". */
+.demo-page .card {
+  border: 1px solid var(--lp-line);
+  border-radius: var(--lp-radius);
+  background: var(--lp-surface);
+  box-shadow: none;
+}
+.demo-page .btn {
+  border-radius: 999px;
+  border-color: var(--lp-cream);
+  background: var(--lp-cream);
+  color: var(--lp-ink);
+  font-weight: 600;
+}
+.demo-page .btn.ghost {
+  border-color: var(--lp-line-strong);
+  background: transparent;
+  color: var(--lp-text);
+}
+.demo-page .btn.sm { min-height: 36px; padding: 0 16px; font-size: 14px; }
+.demo-page input,
+.demo-page select { border-radius: 10px; }
+.demo-page .demo-transfer-box {
+  border-color: var(--lp-line);
+  border-radius: 12px;
+  background: var(--lp-bg);
+}
+
 @media (max-width: 900px) {
   .demo-grid { grid-template-columns: 1fr; }
   .demo-form-grid { grid-template-columns: 1fr; }

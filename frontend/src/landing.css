@@ -158,7 +158,7 @@ body.landing {
   border-top: 1px solid var(--lp-line);
 }
 
-.lp-head { max-width: 760px; margin-bottom: 40px; }
+.lp-head { max-width: 760px; margin: 0 auto 40px; text-align: center; }
 @media (min-width: 981px) {
   .lp-head { margin-bottom: 56px; }
 }
@@ -175,7 +175,7 @@ body.landing {
   letter-spacing: -0.035em;
   text-wrap: balance;
 }
-.lp-head p { margin-top: 16px; max-width: 56ch; color: var(--lp-text-2); }
+.lp-head p { margin: 16px auto 0; max-width: 56ch; color: var(--lp-text-2); }
 
 /* reveal a maschera dei titoli (main.jsx divide le parole) */
 .lp-mask { display: inline-block; overflow: hidden; vertical-align: top; }
@@ -220,7 +220,7 @@ body.landing {
 .lp-fact span { color: var(--lp-muted); font-size: 14px; }
 
 /* ------------------------------------------------------------------ faq */
-.lp-faq { max-width: 900px; border-top: 1px solid var(--lp-line); }
+.lp-faq { max-width: 900px; margin: 0 auto; border-top: 1px solid var(--lp-line); }
 .lp-faq details { padding: 16px 0; border-bottom: 1px solid var(--lp-line); }
 .lp-faq summary {
   display: flex;
@@ -245,43 +245,17 @@ body.landing {
   margin: 0 auto;
   padding: var(--lp-section) var(--lp-pad);
   border-top: 1px solid var(--lp-line);
+  text-align: center;
 }
 .lp-final h2 {
   max-width: 16ch;
+  margin: 0 auto;
   font-size: var(--t-final);
   font-weight: 500;
   line-height: 1;
   letter-spacing: -0.045em;
 }
-.lp-final .lp-actions { margin-top: 36px; }
-
-/* firma: la linea di equilibrio che si livella */
-.lp-level {
-  position: relative;
-  height: 48px;
-  margin-top: 56px;
-  overflow: hidden;
-}
-.lp-level::before {
-  content: "";
-  position: absolute;
-  left: 0; right: 0; top: 50%;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--lp-accent) 22%, var(--lp-accent) 78%, transparent);
-  transform: rotate(-1.8deg);
-  transform-origin: left center;
-  transition: transform 900ms var(--lp-ease);
-}
-.lp-level.is-level::before { transform: rotate(0deg); }
-.lp-level::after {
-  content: "";
-  position: absolute;
-  left: 50%; top: 50%;
-  width: 7px; height: 7px;
-  border-radius: 50%;
-  background: var(--lp-accent);
-  transform: translate(-50%, -50%);
-}
+.lp-final .lp-actions { margin-top: 36px; justify-content: center; }
 
 /* ------------------------------------------------------------- responsive */
 @media (max-width: 980px) {
