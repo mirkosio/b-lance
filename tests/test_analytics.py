@@ -70,4 +70,4 @@ def test_eventi_del_server_rispettano_il_consenso(client: TestClient) -> None:
     page = client.get("/andamento")
     assert page.status_code == 200
     assert "Statistiche d'uso" in page.text
-    assert "non fissiamo obiettivi" in page.text
+    assert "Ultimi 30 giorni" in page.text

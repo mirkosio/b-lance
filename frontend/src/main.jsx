@@ -29,12 +29,17 @@ function mount(id, element) {
   }
 }
 
-// Landing: la bilancia dell'hero, in un chunk a parte. Le altre pagine
-// pubbliche (about, login, demo) non devono scaricare three.js per niente.
+// Landing: la bilancia dell'hero, in un chunk a parte. Parte solo a pagina
+// caricata: il primo paint non aspetta three.js. Le altre pagine pubbliche
+// (about, login, demo) non lo scaricano per niente.
 if (document.getElementById('hero-3d')) {
-  import('./landing/ScaleHero.jsx').then(({ default: ScaleHero }) => {
-    mount('hero-3d', <ScaleHero reduced={reduce} />);
-  });
+  const startHero = () => {
+    import('./landing/ScaleHero.jsx').then(({ default: ScaleHero }) => {
+      mount('hero-3d', <ScaleHero reduced={reduce} />);
+    });
+  };
+  if (document.readyState === 'complete') startHero();
+  else window.addEventListener('load', startHero, { once: true });
 }
 
 /* ============================================================ movimento */

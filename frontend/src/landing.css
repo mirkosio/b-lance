@@ -29,8 +29,6 @@ body.landing {
 }
 
 .lp-hero-bg { position: absolute; inset: 0; z-index: 0; }
-/* Il 3D è atmosfera: appena fuori fuoco, il testo resta il soggetto. */
-.lp-hero-bg canvas { filter: blur(1.2px); }
 .lp-hero-scrim {
   position: absolute;
   inset: 0;

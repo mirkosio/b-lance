@@ -5,6 +5,7 @@
 {% block extra_head %}
 <link rel="stylesheet" href="/static/public.css?v={{ asset_version }}">
 <link rel="stylesheet" href="/static/site.css?v={{ asset_version }}">
+<script src="/static/info.js?v={{ asset_version }}" defer></script>
 {% endblock %}
 {% block header %}{% include "_site_nav.html" %}{% endblock %}
 {% block footer %}{% include "_footer.html" %}{% endblock %}
@@ -15,7 +16,7 @@
     <p class="kicker">Il progetto</p>
     <h1>Informazioni.</h1>
     <p class="lede">Dividi le spese, non le amicizie.</p>
-    <p class="about-meta">Novembre 2026 · una persona, codice aperto</p>
+    <p class="about-meta">Novembre 2026, una persona, codice aperto</p>
     <p class="about-body">
       b-lance è un'app per tenere i conti di gruppo senza fogli Excel e senza
       discussioni. Vacanze, case condivise, cene, regali: ogni spesa resta

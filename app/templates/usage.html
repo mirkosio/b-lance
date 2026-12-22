@@ -1,71 +1,59 @@
 {% extends "base.html" %}
-{% block title %}Statistiche d'uso — b-lance{% endblock %}
+{% block title %}Statistiche d'uso - b-lance{% endblock %}
+{% block body_class %}info-page usage-page {% if user %}authed{% else %}guest{% endif %}{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="/static/public.css?v={{ asset_version }}">
+<link rel="stylesheet" href="/static/site.css?v={{ asset_version }}">
+<script src="/static/info.js?v={{ asset_version }}" defer></script>
+{% endblock %}
+{% block header %}{% include "_site_nav.html" %}{% endblock %}
+{% block footer %}{% include "_footer.html" %}{% endblock %}
 {% block content %}
-<div class="pagehead">
-  <span class="eyebrow">Trasparenza</span>
-  <h1>Statistiche d'uso</h1>
-  <p>Numeri raccolti solo da chi ha accettato. Nessun cookie di tracciamento, nessun dato personale.</p>
-</div>
+<article class="page">
+  <header class="page-head">
+    <svg class="page-mark" aria-hidden="true"><use href="#i-bolt"></use></svg>
+    <a class="back" href="/" aria-label="Torna alla home">← Home</a>
+    <p class="kicker">Trasparenza</p>
+    <h1>Statistiche d'uso</h1>
+    <p class="lede">Numeri raccolti solo da chi ha accettato. Nessun cookie di tracciamento, nessun dato personale.</p>
+  </header>
 
-<div class="card">
-  <h2 class="section-title">Cosa conta davvero</h2>
-  <p class="muted small">
-    Contiamo solo quante volte succede un passo: visita, avvio della demo,
-    registrazione, creazione di un gruppo, prima spesa, saldo consultato.
-    Non salviamo indirizzi IP, nome, email o il percorso visitato.
-    Il consenso si può cambiare cancellando i dati del sito dal browser.
-  </p>
-  {% if not consento %}
-  <p class="muted small">Questo browser non ha accettato le statistiche: i suoi eventi non vengono inviati.</p>
-  {% endif %}
-</div>
+  <div class="content-grid">
+    <div class="content-main">
+      <section class="prose-block">
+        <h2>Cosa conta davvero</h2>
+        <p>
+          Contiamo solo quante volte succede un passo: visita, avvio della demo,
+          registrazione, creazione di un gruppo, prima spesa, saldo consultato.
+          Non salviamo indirizzi IP, nome, email o il percorso visitato.
+        </p>
+        {% if not consento %}
+        <p>Questo browser non ha accettato le statistiche: i suoi eventi non vengono inviati.</p>
+        {% endif %}
+      </section>
 
-<div class="card" style="margin-top:16px">
-  <h2 class="section-title">Ultimi 30 giorni</h2>
-  <div class="summary">
-    <div class="stat">
-      <div class="num">{{ counts.get('page_view', 0) }}</div>
-      <div class="lbl">Visite</div>
-    </div>
-    <div class="stat">
-      <div class="num">{{ counts.get('demo_start', 0) }}</div>
-      <div class="lbl">Avvii demo</div>
-    </div>
-    <div class="stat">
-      <div class="num">{{ counts.get('register', 0) }}</div>
-      <div class="lbl">Registrazioni</div>
-    </div>
-    <div class="stat">
-      <div class="num">{{ counts.get('group_create', 0) }}</div>
-      <div class="lbl">Gruppi creati</div>
-    </div>
-    <div class="stat">
-      <div class="num">{{ counts.get('expense_add', 0) }}</div>
-      <div class="lbl">Spese inserite</div>
-    </div>
-    <div class="stat">
-      <div class="num">{{ counts.get('balance_view', 0) }}</div>
-      <div class="lbl">Saldi consultati</div>
+      <section class="prose-block">
+        <h2>Ultimi 30 giorni</h2>
+        <div class="usage-grid">
+          <div class="usage-stat"><b>{{ counts.get('page_view', 0) }}</b><span>Visite</span></div>
+          <div class="usage-stat"><b>{{ counts.get('demo_start', 0) }}</b><span>Avvii demo</span></div>
+          <div class="usage-stat"><b>{{ counts.get('register', 0) }}</b><span>Registrazioni</span></div>
+          <div class="usage-stat"><b>{{ counts.get('group_create', 0) }}</b><span>Gruppi creati</span></div>
+          <div class="usage-stat"><b>{{ counts.get('expense_add', 0) }}</b><span>Spese inserite</span></div>
+          <div class="usage-stat"><b>{{ counts.get('balance_view', 0) }}</b><span>Saldi consultati</span></div>
+        </div>
+      </section>
+
+      <section class="prose-block">
+        <h2>Visite degli ultimi 14 giorni</h2>
+        {% for d in series %}
+        <div class="usage-row">
+          <div class="usage-row-head"><span>{{ d.day }}</span><span>{{ d.count }}</span></div>
+          <div class="usage-track"><div class="usage-fill" style="width:{% if max_count %}{{ d.count * 100 // max_count }}{% else %}0{% endif %}%"></div></div>
+        </div>
+        {% endfor %}
+      </section>
     </div>
   </div>
-  <p class="muted small" style="margin-top:14px">
-    Sono numeri osservati, non stime. Finché la raccolta non ha una base
-    stabile non fissiamo obiettivi: prima serve una baseline vera.
-  </p>
-</div>
-
-<div class="card" style="margin-top:16px">
-  <h2 class="section-title">Visite degli ultimi 14 giorni</h2>
-  {% for d in series %}
-  <div class="stat-row">
-    <div class="stat-row-head">
-      <span>{{ d.day }}</span>
-      <span class="num">{{ d.count }}</span>
-    </div>
-    <div class="stat-track">
-      <div class="stat-fill" style="width:{% if max_count %}{{ d.count * 100 // max_count }}{% else %}0{% endif %}%"></div>
-    </div>
-  </div>
-  {% endfor %}
-</div>
+</article>
 {% endblock %}

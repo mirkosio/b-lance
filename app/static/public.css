@@ -96,7 +96,13 @@ body.info-page :focus-visible {
 .lp-brand svg { width: 20px; height: 20px; color: var(--lp-accent); }
 .lp-brand .hyphen { color: var(--lp-accent); }
 
-.lp-nav-links { display: flex; gap: 24px; }
+.lp-nav-links {
+  position: absolute;
+  left: 50%;
+  display: flex;
+  gap: 24px;
+  transform: translateX(-50%);
+}
 .lp-nav-links a {
   color: var(--lp-text-2);
   font-size: 14px;

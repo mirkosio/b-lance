@@ -138,16 +138,15 @@ function Scale({ total, people, reduced }) {
       // Molla morbida ma smorzata: oscillazione ampia, arresto netto.
       s.velocity += (-30 * (s.angle - s.target) - 6 * s.velocity) * dt;
       s.angle += s.velocity * dt;
-      // I piatti hanno vita propria e vengono trascinati dall'asta:
-      // restano quasi orizzontali ma dondolano, come veri piatti appesi.
+      // I piatti seguono l'asta con un dondolio breve, mai ribaltati.
       ['left', 'right'].forEach((key, i) => {
         const p = pans[key];
-        p.velocity += (-34 * p.angle - 4.5 * p.velocity - s.velocity * (i === 0 ? 0.55 : 0.7)) * dt;
+        p.velocity += (-34 * p.angle - 6 * p.velocity - s.velocity * (i === 0 ? 0.35 : 0.45)) * dt;
         p.angle += p.velocity * dt;
-        p.angle = Math.max(-0.22, Math.min(0.22, p.angle));
+        p.angle = Math.max(-0.12, Math.min(0.12, p.angle));
       });
     }
-    pointerSmooth.current += (pointer.current.x * 0.07 - pointerSmooth.current) * Math.min(1, dt * 6);
+    pointerSmooth.current += (pointer.current.x * 0.04 - pointerSmooth.current) * Math.min(1, dt * 6);
     const lean = s.angle + pointerSmooth.current;
     if (beam.current) beam.current.rotation.z = lean;
     if (leftPan.current) leftPan.current.rotation.z = -lean + pans.left.angle;
@@ -280,10 +279,10 @@ export default function ScaleHero({ reduced = false }) {
   return (
     <div className="lp-stage-canvas" ref={host}>
       <Canvas
-        dpr={[1, 1.5]}
+        dpr={[1, 2]}
         frameloop={active ? 'always' : 'never'}
         camera={{ position: [0, 1.15, 4.4], fov: 32 }}
-        gl={{ antialias: false, alpha: true, powerPreference: 'high-performance', stencil: false }}
+        gl={{ antialias: true, alpha: true, powerPreference: 'high-performance', stencil: false }}
       >
         <ambientLight intensity={0.4} />
         <directionalLight position={[3, 5, 2]} intensity={1.6} color="#fff6ea" />

@@ -3,7 +3,14 @@
 {% block meta_description %}Prova b-lance senza registrarti: aggiungi una spesa, guarda saldi e bonifici aggiornarsi. I dati restano nel browser.{% endblock %}
 {% block og_title %}Prova la demo — b-lance{% endblock %}
 {% block og_description %}Un conto di gruppo vero, senza account. Aggiungi una spesa e guarda saldi e bonifici.{% endblock %}
-{% block body_class %}demo-page site-v2 {% if user %}authed{% else %}guest{% endif %}{% endblock %}
+{% block body_class %}info-page demo-page {% if user %}authed{% else %}guest{% endif %}{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="/static/public.css?v={{ asset_version }}">
+<link rel="stylesheet" href="/static/site.css?v={{ asset_version }}">
+<script src="/static/info.js?v={{ asset_version }}" defer></script>
+{% endblock %}
+{% block header %}{% include "_site_nav.html" %}{% endblock %}
+{% block footer %}{% include "_footer.html" %}{% endblock %}
 {% block content %}
 <article class="demo-shell">
   <header class="demo-hero">
@@ -188,7 +195,7 @@
       var title = document.createElement('b');
       title.textContent = expense.desc;
       var detail = document.createElement('span');
-      detail.textContent = 'pagata da ' + personName(expense.paid) + ' · divisa in 3';
+      detail.textContent = 'pagata da ' + personName(expense.paid) + ', divisa in 3';
       copy.appendChild(title);
       copy.appendChild(detail);
 

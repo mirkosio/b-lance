@@ -7,12 +7,26 @@
 {% block extra_head %}
 <link rel="stylesheet" href="/static/public.css?v={{ asset_version }}">
 <link rel="stylesheet" href="/static/site.css?v={{ asset_version }}">
+<script src="/static/info.js?v={{ asset_version }}" defer></script>
 {% endblock %}
 {% block header %}{% include "_site_nav.html" %}{% endblock %}
 {% block footer %}{% include "_footer.html" %}{% endblock %}
+{# Ognuna ha il suo segno: l'icona del tema, grande e discreta nella testata. #}
+{% set marks = {
+  '/come-funziona': 'i-scale',
+  '/android': 'i-phone',
+  '/faq': 'i-info',
+  '/privacy': 'i-lock',
+  '/come-manteniamo': 'i-wallet',
+  '/i-tuoi-dati': 'i-wallet',
+  '/chi-siamo': 'i-users',
+  '/guida-vacanza': 'i-plane',
+} %}
+{% set mark = marks.get(request.url.path, 'i-info') %}
 {% block content %}
-<article class="page">
+<article class="page page-{{ info.layout or 'steps' }}">
   <header class="page-head">
+    <svg class="page-mark" aria-hidden="true"><use href="#{{ mark }}"></use></svg>
     <a class="back" href="/" aria-label="Torna alla home">← Home</a>
     <p class="kicker">{{ info.eyebrow }}</p>
     <h1>{{ info.title }}</h1>
@@ -25,7 +39,7 @@
   </header>
 
   {% if info.example %}
-  <section class="example" aria-labelledby="info-example-title">
+  <section class="example" aria-labelledby="info-example-title" data-reveal>
     <div class="example-copy">
       <p class="index"><b>01</b><span>{{ info.example.eyebrow }}</span></p>
       <h2 id="info-example-title">{{ info.example.title }}</h2>
@@ -56,7 +70,7 @@
       {% if info.layout == 'faq' %}
       <div class="faq">
         {% for item in info.sections %}
-        <details id="sezione-{{ loop.index }}">
+        <details id="sezione-{{ loop.index }}" data-reveal>
           <summary>{{ item.title }}</summary>
           <p>{{ item.body }}</p>
         </details>
@@ -65,7 +79,7 @@
       {% elif info.layout == 'prose' %}
       <div class="prose">
         {% for item in info.sections %}
-        <section class="prose-block" id="sezione-{{ loop.index }}">
+        <section class="prose-block" id="sezione-{{ loop.index }}" data-reveal>
           <h2>{{ item.title }}</h2>
           <p>{{ item.body }}</p>
           {% if item.list %}
@@ -82,7 +96,7 @@
       {% else %}
       <ol class="steps">
         {% for item in info.sections %}
-        <li id="sezione-{{ loop.index }}">
+        <li id="sezione-{{ loop.index }}" data-reveal>
           <span class="step-num">{{ item.mark }}</span>
           <div>
             <h3>{{ item.title }}</h3>
@@ -108,7 +122,6 @@
         </ol>
       </nav>
       {% endif %}
-      <p class="aside-note">Conti chiari, tempo insieme.</p>
       {% if user and info.cta.auth_href %}
       <a class="lp-btn lp-btn-sm" href="{{ info.cta.auth_href }}">{{ info.cta.auth_label }}</a>
       {% else %}
