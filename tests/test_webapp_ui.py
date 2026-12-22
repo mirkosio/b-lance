@@ -487,7 +487,6 @@ def test_footer_della_home_e_presente_su_ogni_pagina(client: TestClient) -> None
         assert r.status_code == 200, path
         marker = '<footer class="footer">' if path in nuovo_sistema else '<footer class="site-footer">'
         assert marker in r.text, path
-        assert 'Nessuna pubblicità, nessuna vendita di dati' in r.text, path
 
 def test_get_gruppo_non_dichiara_un_corpo_json(client: TestClient) -> None:
     """I campi interni della bozza non devono diventare un body su GET:

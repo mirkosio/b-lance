@@ -221,27 +221,6 @@ body.landing {
 }
 .lp-fact span { color: var(--lp-muted); font-size: 14px; }
 
-/* ------------------------------------------------------- prodotto vero */
-.lp-shot {
-  margin: 0;
-  overflow: hidden;
-  border: 1px solid var(--lp-line);
-  border-radius: var(--lp-radius);
-  background: var(--lp-surface);
-}
-.lp-shot img { display: block; width: 100%; height: auto; }
-.lp-shot figcaption {
-  display: flex;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 16px;
-  border-top: 1px solid var(--lp-line);
-  color: var(--lp-muted);
-  font-size: 13px;
-}
-.lp-shot figcaption a { color: var(--lp-accent); text-decoration: none; }
-.lp-shot figcaption a:hover { text-decoration: underline; text-underline-offset: 4px; }
-
 /* ------------------------------------------------------------------ faq */
 .lp-faq { max-width: 900px; border-top: 1px solid var(--lp-line); }
 .lp-faq details { padding: 16px 0; border-bottom: 1px solid var(--lp-line); }

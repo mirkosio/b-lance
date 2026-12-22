@@ -43,6 +43,8 @@ body.info-page main.wrap {
   margin: 0;
   padding: 0;
 }
+/* editorial.css colora body.site-v2 con il suo gradiente: la landing ha il suo. */
+body.landing.site-v2 { background: var(--lp-bg); color: var(--lp-text); }
 body.landing .guest-nav,
 body.landing .read-progress,
 body.landing .sidebar-reopen,
@@ -199,8 +201,6 @@ body.landing .footer .brand-lockup,
 body.info-page .footer .brand-lockup { display: block; height: 28px; fill: var(--lp-text); }
 body.landing .footer-brand,
 body.info-page .footer-brand { display: flex; gap: 12px; }
-body.landing .footer-brand p,
-body.info-page .footer-brand p { margin-top: 12px; max-width: 34ch; color: var(--lp-muted); font-size: 14px; }
 body.landing .footer-cols,
 body.info-page .footer-cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
 body.landing .footer-cols h4,
@@ -209,15 +209,6 @@ body.landing .footer-cols a,
 body.info-page .footer-cols a { display: block; padding: 4px 0; color: var(--lp-text-2); font-size: 14px; text-decoration: none; }
 body.landing .footer-cols a:hover,
 body.info-page .footer-cols a:hover { color: var(--lp-text); }
-body.landing .footer-note,
-body.info-page .footer-note {
-  grid-column: 1 / -1;
-  margin: 0;
-  padding-top: 20px;
-  border-top: 1px solid var(--lp-line);
-  color: var(--lp-muted);
-  font-size: 12px;
-}
 
 /* ------------------------------------------------------------- responsive */
 @media (max-width: 980px) {

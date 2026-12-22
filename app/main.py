@@ -1421,8 +1421,8 @@ _INFO_PAGES = {
                 "title": "b-lance è gratis?",
                 "body": (
                     "Sì. Le funzioni disponibili sono gratuite, senza "
-                    "pubblicità e senza vendita di dati. Il codice è aperto su "
-                    "GitHub."
+                    "abbonamento né carta. Il progetto si mantiene con "
+                    "donazioni."
                 ),
             },
             {
