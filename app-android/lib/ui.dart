@@ -25,24 +25,18 @@ const textLight = Color(0xFF242B27);
 const paperDark = Color(0xFF141816);
 const cardDark = Color(0xFF191F1B);
 const textDark = Color(0xFFEFF3EE);
-const posColor = Color(0xFF3B7A52);
-const negColor = Color(0xFFA0432F);
+const posColor = Color(0xFF2F6B45);
+const negColor = Color(0xFF334B3A);
 
-/// Verde/terracotta leggibili anche sui fondi scuri.
+/// Verde/salvia leggibili anche sui fondi scuri.
 Color posOn(BuildContext context) =>
     Theme.of(context).brightness == Brightness.dark
     ? const Color(0xFF6FBF90)
     : posColor;
 Color negOn(BuildContext context) =>
     Theme.of(context).brightness == Brightness.dark
-    ? const Color(0xFFDD8B70)
+    ? const Color(0xFFA9B9AD)
     : negColor;
-
-/// Oro del perno e dei dettagli del marchio.
-Color goldOn(BuildContext context) =>
-    Theme.of(context).brightness == Brightness.dark
-    ? const Color(0xFFD8B56A)
-    : const Color(0xFFA8823C);
 
 const kAppVersion = '1.9.7';
 

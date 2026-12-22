@@ -119,7 +119,7 @@
     </div>
     <p class="muted small" style="margin-top:12px">
       <span class="pos">+ verde</span> = ti devono ·
-      <span class="neg">- rosso</span> = devi ·
+      <span class="neg">−</span> = devi ·
       0 = in pari
     </p>
   </div>
@@ -218,7 +218,7 @@
             </form>
             <form method="post" action="/groups/{{ group.id }}/members/{{ m.user_id }}/remove"
                   style="margin-top:8px"
-                  onsubmit="return confirm('Togliere {{ m.name }} dal gruppo?')">
+                  onsubmit="return confirm('Togliere ' + this.dataset.confirmName + ' dal gruppo?')" data-confirm-name="{{ m.name }}">
               <button class="btn sm ghost block" type="submit">Togli dal gruppo</button>
             </form>
           </div>
@@ -477,7 +477,7 @@
           <span class="amount" style="font-weight:700">{{ e.amount_minor | money(e.currency) }}</span>
           {% if not e.voided_at and (e.created_by == user.id or 'expense_manage' in perms) %}
             <form method="post" action="/groups/{{ group.id }}/expenses/{{ e.id }}/void" style="margin:0"
-                  onsubmit="return confirm('Annullare questa spesa di {{ e.amount_minor | money(e.currency) }}?')">
+                  onsubmit="return confirm('Annullare questa spesa di ' + this.dataset.confirmAmount + '?')" data-confirm-amount="{{ e.amount_minor | money(e.currency) }}">
               <button class="btn sm ghost" type="submit">Annulla</button>
             </form>
           {% endif %}
@@ -550,7 +550,7 @@
           <span class="amount" style="font-weight:700">{{ p.amount_minor | money(group.base_currency) }}</span>
           {% if not p.voided_at and (p.from_user == user.id or p.to_user == user.id or 'payment_manage' in perms) %}
             <form method="post" action="/groups/{{ group.id }}/payments/{{ p.id }}/delete" style="margin:0"
-                  onsubmit="return confirm('Annullare questo pagamento di {{ p.amount_minor | money(group.base_currency) }}?')">
+                  onsubmit="return confirm('Annullare questo pagamento di ' + this.dataset.confirmAmount + '?')" data-confirm-amount="{{ p.amount_minor | money(group.base_currency) }}">
               <button class="btn sm ghost" type="submit">Annulla</button>
             </form>
           {% endif %}
@@ -671,7 +671,7 @@ expForm.addEventListener('submit', function (e) {
     return;
   }
   var btn = expForm.querySelector('button[type="submit"]');
-  if (btn) { btn.disabled = true; btn.textContent = 'Salvo…'; }
+  if (btn) { btn.disabled = true; btn.textContent = 'Salvo'; }
 });
 
 // --- Pagamento: mai dalla stessa persona verso se stessa ---

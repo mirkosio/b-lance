@@ -60,7 +60,7 @@
       definitivamente.
     </p>
     <form method="post" action="/groups/{{ group.id }}/delete"
-          onsubmit="return confirm('Eliminare il gruppo {{ group.name }} per tutti? Questo NON si può annullare.')">
+          onsubmit="return confirm('Eliminare il gruppo ' + this.dataset.confirmName + ' per tutti? Questo NON si può annullare.')" data-confirm-name="{{ group.name }}">
       <button class="btn block ghost" type="submit">Elimina gruppo</button>
     </form>
   {% endif %}

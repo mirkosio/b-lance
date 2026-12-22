@@ -213,6 +213,29 @@ def test_payment_non_member_rejected(client):
     assert "membro" in r.text or "membri" in r.text
 
 
+def test_payment_jpy_uses_currency_exponent(client):
+    """In un gruppo JPY 1250 resta 1250 yen, non 125000 (esponente 0)."""
+    import re
+
+    _reg(client, "Marco", "m@x.com")
+    gid = _mk_group(client, "JPY")
+    page = client.get(f"/groups/{gid}").text
+    code = re.search(r"/join/([A-Z0-9]+)", page).group(1)
+    client.post("/logout")
+    _reg(client, "Luca", "l@x.com")
+    client.post(f"/join/{code}")
+
+    r = client.post(
+        f"/groups/{gid}/payments",
+        data={"from_user": "2", "to_user": "1", "amount": "1250"},
+        follow_redirects=False,
+    )
+    assert r.status_code == 303, r.text
+    page = client.get(f"/groups/{gid}").text
+    assert "125.000" not in page
+    assert "1.250" in page
+
+
 def test_exact_split_e2e(client):
     """Split con importi esatti via form dinamico."""
     _reg(client, "Marco", "m@x.com")

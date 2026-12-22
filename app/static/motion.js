@@ -188,13 +188,15 @@
   // fuori lo richiudono, restituendo il focus al summary.
   function startPublicMenu() {
     if (!document.querySelector) return;
+    var selector = '.public-menu[open], .lp-menu[open]';
     document.addEventListener('click', function (event) {
-      var open = document.querySelector('.public-menu[open]');
-      if (open && !open.contains(event.target)) open.open = false;
+      document.querySelectorAll(selector).forEach(function (open) {
+        if (!open.contains(event.target)) open.open = false;
+      });
     });
     document.addEventListener('keydown', function (event) {
       if (event.key !== 'Escape') return;
-      var open = document.querySelector('.public-menu[open]');
+      var open = document.querySelector(selector);
       if (!open) return;
       open.open = false;
       var summary = open.querySelector('summary');

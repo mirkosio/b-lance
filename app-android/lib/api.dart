@@ -62,7 +62,7 @@ String describeError(Object e) {
   } else {
     head = 'Errore imprevisto';
   }
-  final detail = s.length > 150 ? '${s.substring(0, 150)}…' : s;
+  final detail = s.length > 150 ? s.substring(0, 150) : s;
   return '$head. $detail';
 }
 

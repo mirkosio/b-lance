@@ -1744,7 +1744,7 @@ def api_add_payment(
                 "created_at": existing.created_at.isoformat() if existing.created_at else None,
             }
     try:
-        amount_minor = parse_user_amount(data.amount, exponent=2)
+        amount_minor = parse_user_amount(data.amount, exponent=get_currency(group.base_currency).exponent)
         if amount_minor <= 0:
             raise MoneyError("l'importo deve essere maggiore di zero")
         if data.from_user == data.to_user:

@@ -53,7 +53,7 @@
       </form>
       {% endif %}
       <form method="post" action="/amici/{{ p.id }}/remove" style="margin:0"
-            onsubmit="return confirm('Rimuovere {{ p.name }} dagli amici?')">
+            onsubmit="return confirm('Rimuovere ' + this.dataset.confirmName + ' dagli amici?')" data-confirm-name="{{ p.name }}">
         <button class="btn sm ghost" type="submit">Rimuovi</button>
       </form>
     </span>

@@ -1,7 +1,7 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="app/static/logo-lockup-dark.svg?v=6">
-    <img src="app/static/logo.svg?v=6" width="300" alt="b-lance">
+    <source media="(prefers-color-scheme: dark)" srcset="app/static/logo-lockup-dark.svg">
+    <img src="app/static/logo.svg" width="300" alt="b-lance">
   </picture>
 </p>
 
@@ -21,8 +21,8 @@ compagni di viaggio, non per la contabilità di un'impresa.
 - **Gruppi con ruoli**: chi crea invita, chi partecipa segna le sue spese.
 - **Spese in tre modi**: split uguale, importi esatti o percentuali. Importi in
   unità minori intere, quindi niente centesimi persi per strada.
-- **Saldi che si chiudono davvero**: b-lance calcola il minor numero di
-  trasferimenti per pareggiare i conti.
+- **Saldi che si chiudono davvero**: b-lance propone pochi trasferimenti,
+  senza giri inutili, per pareggiare i conti.
 - **Pagamenti parziali**: si salda anche a rate, con lo storico sempre leggibile.
 - **Modalità Cassiere**: senza account e senza rete. Valuta, split per articolo,
   riepilogo come immagine, testo o PDF creato sul telefono.

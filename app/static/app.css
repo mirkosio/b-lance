@@ -1,6 +1,6 @@
 /* b-lance — design system v31 "carta, inchiostro, luce"
    Direzione editoriale: carta avorio calda, inchiostro verde, salvia
-   offuscato (#5f8d6e) come marca, oro polvere per i dettagli "soldi".
+   offuscato (#5f8d6e) come marca, salvia per i dettagli "soldi".
    Tema chiaro + scuro (toggle, rispetta prefers-color-scheme).
    Texture carta leggerissima via CSS (motion.css resta url-free).
    Gradienti dosati: solo su marchio, CTA e hero.
@@ -1011,6 +1011,13 @@ body.landing footer { margin-left: 0; }
   background: var(--primary-soft);
   color: var(--primary);
 }
+.groupcard .gicon.event { color: var(--text); }
+.groupcard .gicon.other { color: var(--muted); }
+
+/* Le spese annullate restano leggibili ma fuori dai conti. */
+.expense-item.is-voided { opacity: 0.6; }
+.expense-item.is-voided .desc,
+.expense-item.is-voided .amount { text-decoration: line-through; }
 
 
 

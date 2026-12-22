@@ -477,6 +477,7 @@ def test_footer_della_home_e_presente_su_ogni_pagina(client: TestClient) -> None
     nuovo_sistema = {
         "/", "/about", "/come-funziona", "/android", "/faq", "/privacy",
         "/come-manteniamo", "/chi-siamo", "/guida-vacanza", "/i-tuoi-dati",
+        "/login", "/register", "/amici",
     }
     pages = ["/", "/come-funziona", "/android", "/faq", "/privacy",
              "/come-manteniamo", "/chi-siamo", "/guida-vacanza", "/amici",

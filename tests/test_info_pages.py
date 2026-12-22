@@ -201,5 +201,7 @@ def test_versione_coerente_sito_app_e_readme(client: TestClient) -> None:
     readme = (root / "README.md").read_text()
     assert f"kAppVersion = '{APP_VERSION}';" in ui
     assert f"Ultima versione **{APP_VERSION}**" in readme
+    pubspec = (root / "app-android" / "pubspec.yaml").read_text()
+    assert f"version: {APP_VERSION}+" in pubspec
     assert f"<b>{APP_VERSION}</b>" in client.get("/about").text
     assert f"v{APP_VERSION}" in client.get("/android").text

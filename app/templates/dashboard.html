@@ -108,7 +108,7 @@
             {% set net = group_nets.get(g.id, 0) %}
             <a href="/groups/{{ g.id }}" class="groupcard"
                data-name="{{ g.name|lower }}" data-net="{% if net > 0 %}pos{% elif net < 0 %}neg{% else %}zero{% endif %}">
-              <span class="gicon {% if g.kind == 'home' %}green{% elif g.kind == 'event' %}gold{% elif g.kind != 'trip' %}slate{% endif %}">
+              <span class="gicon {% if g.kind == 'home' %}home{% elif g.kind == 'event' %}event{% elif g.kind != 'trip' %}other{% endif %}">
                 {% if g.kind == 'trip' %}
                   <svg width="22" height="22" aria-hidden="true"><use href="#i-plane"></use></svg>
                 {% elif g.kind == 'home' %}
@@ -173,7 +173,7 @@
     <section class="card rail-card">
       <div class="section-title">Come si legge</div>
       <p class="muted small" style="margin:0 0 8px"><span class="pos">+ verde</span> = ti devono</p>
-      <p class="muted small" style="margin:0 0 8px"><span class="neg">- rosso</span> = devi</p>
+      <p class="muted small" style="margin:0 0 8px"><span class="neg">−</span> = devi</p>
       <p class="muted small" style="margin:0">0 = in pari, nessun bonifico.</p>
     </section>
 

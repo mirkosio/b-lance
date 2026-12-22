@@ -177,7 +177,7 @@ class CashierSummaryCard extends StatelessWidget {
                         fontFamily: 'Inter',
                         fontSize: 17,
                         fontWeight: FontWeight.w800,
-                        color: b.netMinor < 0 ? negColor : posColor,
+                        color: b.netMinor < 0 ? negOn(context) : posOn(context),
                       ),
                     ),
                   ],

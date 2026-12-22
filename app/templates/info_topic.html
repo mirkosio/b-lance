@@ -73,6 +73,9 @@
             {% for line in item.list %}<li>{{ line }}</li>{% endfor %}
           </ul>
           {% endif %}
+          {% if item.cta %}
+          <p class="prose-cta"><a class="lp-btn lp-btn-sm" href="{{ item.cta.href }}">{{ item.cta.label }}</a></p>
+          {% endif %}
         </section>
         {% endfor %}
       </div>

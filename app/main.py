@@ -4,7 +4,7 @@ App per dividere le spese con amici: weekend, gite, cene.
 Punti di forza rispetto ai competitor:
 - importi in centesimi (niente conti che non tornano)
 - pagamento parziale reale ("ha saldato 20 su 47,50")
-- divisione in un numero minimo di bonifici
+- divisione con pochi bonifici
 - invito via link/WhatsApp senza installare niente
 """
 
@@ -1266,9 +1266,9 @@ _INFO_PAGES = {
         "title": "Come funziona",
         "intro": (
             "Segna le spese mentre siete insieme. b-lance tiene il conto e, "
-            "alla fine, ti dice chi paga chi con il minor numero di bonifici."
+            "alla fine, ti dice chi paga chi con pochi bonifici."
         ),
-        "facts": ["Al centesimo", "Pagamenti parziali", "Bonifici minimi"],
+        "facts": ["Al centesimo", "Pagamenti parziali", "Pochi bonifici"],
         "layout": "steps",
         "example": {
             "eyebrow": "Un esempio concreto",
@@ -1471,8 +1471,8 @@ _INFO_PAGES = {
                     "Dall'account puoi generare 8 codici di recupero monouso. "
                     "Conservali offline: dalla pagina di accesso, “Password "
                     "dimenticata?” ti chiede email, un codice e la nuova "
-                    "password. Senza codici non possiamo verificare che "
-                    "l'account sia tuo, quindi non c'è un recupero via email."
+                    "password. Se l'istanza ha l'email configurata, puoi "
+                    "recuperarla anche via email."
                 ),
             },
             {
@@ -1840,8 +1840,8 @@ _INFO_PAGES = {
                     "Perché i fogli di calcolo si sbagliano, le quote scritte "
                     "a mano non tornano e 'poi vediamo' non è un modo per "
                     "chiudere un viaggio in amicizia. b-lance calcola le "
-                    "quote al centesimo, tiene lo storico e suggerisce il "
-                    "minor numero di bonifici."
+                    "quote al centesimo, tiene lo storico e suggerisce "
+                    "pochi bonifici."
                 ),
             },
             {
@@ -3422,7 +3422,7 @@ def add_payment(
     """Registra un pagamento (anche parziale) fra due membri."""
     group = _get_group_for_user(db, group_id, user)
     try:
-        amount_minor = parse_user_amount(amount, exponent=2)
+        amount_minor = parse_user_amount(amount, exponent=_currency_exponent(group.base_currency))
         if amount_minor <= 0:
             raise MoneyError("l'importo deve essere maggiore di zero")
         if from_user == to_user:

@@ -1,12 +1,18 @@
 {% extends "base.html" %}
 {% block title %}Recupera con email — b-lance{% endblock %}
-{% block body_class %}auth-page site-v2 {% if user %}authed{% else %}guest{% endif %}{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="/static/public.css?v={{ asset_version }}">
+<link rel="stylesheet" href="/static/site.css?v={{ asset_version }}">
+{% endblock %}
+{% block header %}{% include "_site_nav.html" %}{% endblock %}
+{% block footer %}{% include "_footer.html" %}{% endblock %}
+{% block body_class %}info-page auth-page {% if user %}authed{% else %}guest{% endif %}{% endblock %}
 {% block content %}
 <div class="auth-shell solo">
   <section class="auth-panel">
     <div class="card auth-card">
       <div class="auth-brand">
-        <img class="brand-badge" src="/static/logo-mark.svg?v=6" width="46" height="46" alt="b-lance">
+        <img class="brand-badge" src="/static/logo-mark.svg?v={{ asset_version }}" width="46" height="46" alt="b-lance">
       </div>
       <p class="auth-card-kicker">Recupero</p>
       <h1 class="auth-card-title">Recupera la password</h1>

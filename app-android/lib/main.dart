@@ -99,7 +99,7 @@ class _GateState extends State<_Gate> {
   late final Api _api = Api();
   StreamSubscription<String>? _qaSub;
 
-  String _phase = 'Avvio…';
+  String _phase = 'Avvio';
   Object? _error;
   User? _user;
   String? _pendingAction;
@@ -156,14 +156,14 @@ class _GateState extends State<_Gate> {
   Future<void> _boot() async {
     setState(() {
       _error = null;
-      _phase = 'Preparo i tuoi conti…';
+      _phase = 'Preparo i tuoi conti';
     });
     try {
       await _api.loadToken();
       if (_api.token != null) {
-        _setPhase('Controllo la connessione…');
+        _setPhase('Controllo la connessione');
         await _api.loadMeta();
-        _setPhase("Verifico l'account…");
+        _setPhase("Verifico l'account");
         final user = await _api.me();
         if (!mounted) return;
         _user = user;

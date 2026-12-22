@@ -52,8 +52,8 @@ class _LoginScreenState extends State<LoginScreen> {
       _snack('Email non valida: controlla di averla scritta bene');
       return;
     }
-    if (_register && password.length < 6) {
-      _snack('La password deve avere almeno 6 caratteri');
+    if (_register && password.length < 8) {
+      _snack('La password deve avere almeno 8 caratteri');
       return;
     }
     setState(() => _busy = true);

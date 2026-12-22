@@ -4,7 +4,6 @@ import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import ScaleHero from './landing/ScaleHero.jsx';
 import './tokens.css';
 import './editorial.css';
 import './public-pages.css';
