@@ -34,8 +34,8 @@ body.landing {
   inset: 0;
   pointer-events: none;
   background:
-    linear-gradient(90deg, rgba(10, 14, 11, 0.94) 0%, rgba(10, 14, 11, 0.62) 40%, transparent 68%),
-    linear-gradient(180deg, rgba(10, 14, 11, 0.55) 0%, transparent 22%, transparent 70%, rgba(10, 14, 11, 0.9) 100%);
+    radial-gradient(78% 68% at 50% 42%, transparent 0%, rgba(10, 14, 11, 0.5) 62%, rgba(10, 14, 11, 0.92) 100%),
+    linear-gradient(180deg, rgba(10, 14, 11, 0.62) 0%, transparent 28%, transparent 70%, rgba(10, 14, 11, 0.92) 100%);
 }
 
 .lp-hero-main {
@@ -44,13 +44,14 @@ body.landing {
   flex: 1;
   display: flex;
   align-items: center;
+  justify-content: center;
   width: 100%;
   max-width: var(--lp-wrap);
   margin: 0 auto;
   padding: 132px var(--lp-pad) 56px;
 }
 
-.lp-hero-copy { max-width: 620px; }
+.lp-hero-copy { max-width: 760px; margin: 0 auto; text-align: center; }
 .lp-hero h1 {
   font-size: var(--t-h1);
   font-weight: 500;
@@ -62,7 +63,7 @@ body.landing {
 .lp-hero h1 .lp-line > span { display: inline-block; }
 .lp-lede {
   max-width: 38ch;
-  margin-top: 20px;
+  margin: 20px auto 0;
   color: var(--lp-text-2);
   font-size: var(--t-lead);
   line-height: 1.55;
@@ -70,6 +71,7 @@ body.landing {
 .lp-actions {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 12px;
   margin-top: 32px;
 }
@@ -109,12 +111,14 @@ body.landing {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: center;
   gap: 16px 24px;
   width: 100%;
   max-width: var(--lp-wrap);
   margin: 0 auto;
   padding: 20px var(--lp-pad) 24px;
   border-top: 1px solid var(--lp-line);
+  text-align: center;
 }
 .lp-split-fields { display: flex; align-items: center; gap: 16px; }
 .lp-split label {
@@ -141,7 +145,7 @@ body.landing {
 .lp-split input[type="number"] { width: 48px; }
 .lp-split-op { color: var(--lp-muted); font-size: 18px; }
 .lp-split output {
-  margin-left: auto;
+  margin-left: 0;
   color: var(--lp-accent);
   font-size: 26px;
   font-weight: 500;
@@ -186,11 +190,12 @@ body.landing {
 .lp-steps { border-top: 1px solid var(--lp-line); }
 .lp-step {
   display: grid;
-  grid-template-columns: 40px minmax(0, 0.9fr) minmax(0, 1.1fr);
-  gap: 24px;
-  align-items: start;
-  padding: 28px 0;
+  grid-template-columns: 1fr;
+  justify-items: center;
+  gap: 12px;
+  padding: 32px 0;
   border-bottom: 1px solid var(--lp-line);
+  text-align: center;
 }
 .lp-step svg { width: 22px; height: 22px; color: var(--lp-accent); }
 .lp-step h3 {
@@ -198,7 +203,7 @@ body.landing {
   font-weight: 500;
   letter-spacing: -0.02em;
 }
-.lp-step p { max-width: 52ch; color: var(--lp-text-2); font-size: 15px; }
+.lp-step p { max-width: 52ch; margin: 0 auto; color: var(--lp-text-2); font-size: 15px; }
 
 /* ---------------------------------------------------------------- fatti */
 .lp-facts {
@@ -207,8 +212,8 @@ body.landing {
   border-top: 1px solid var(--lp-line);
   border-bottom: 1px solid var(--lp-line);
 }
-.lp-fact { padding: 28px 0; }
-.lp-fact + .lp-fact { border-left: 1px solid var(--lp-line); padding-left: 32px; }
+.lp-fact { padding: 28px 24px; text-align: center; }
+.lp-fact + .lp-fact { border-left: 1px solid var(--lp-line); padding-left: 24px; }
 .lp-fact b {
   display: block;
   font-size: clamp(26px, 3vw, 36px);
@@ -225,8 +230,8 @@ body.landing {
 .lp-faq summary {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 16px;
+  justify-content: center;
+  gap: 12px;
   min-height: 44px;
   list-style: none;
   cursor: pointer;
@@ -237,7 +242,7 @@ body.landing {
 .lp-faq summary::-webkit-details-marker { display: none; }
 .lp-faq summary::after { content: "+"; color: var(--lp-accent); font-size: 22px; font-weight: 400; }
 .lp-faq details[open] summary::after { content: "\2212"; }
-.lp-faq details p { max-width: 70ch; padding: 4px 0 8px; color: var(--lp-text-2); font-size: 15px; }
+.lp-faq details p { max-width: 70ch; margin: 0 auto; padding: 4px 0 8px; color: var(--lp-text-2); font-size: 15px; text-align: center; }
 
 /* ------------------------------------------------------------- chiusura */
 .lp-final {
@@ -266,8 +271,7 @@ body.landing {
       linear-gradient(180deg, rgba(10, 14, 11, 0.72) 0%, rgba(10, 14, 11, 0.4) 38%, transparent 58%, rgba(10, 14, 11, 0.9) 100%),
       linear-gradient(90deg, rgba(10, 14, 11, 0.55) 0%, transparent 80%);
   }
-  .lp-step { grid-template-columns: 32px minmax(0, 1fr); gap: 16px; }
-  .lp-step p { grid-column: 2; }
+  .lp-step { gap: 12px; }
   .lp-facts { grid-template-columns: 1fr; }
   .lp-fact + .lp-fact { border-left: 0; border-top: 1px solid var(--lp-line); padding-left: 0; }
 }
